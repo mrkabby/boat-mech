@@ -3,6 +3,7 @@
 import { useState, useMemo, useEffect } from 'react';
 import type { SerializedProduct } from '../../types/index';
 import { getProducts } from '../../lib/server/products';
+import { formatPrice } from '../../lib/format';
 import { Loader2, Edit, Trash2, Eye, Package } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from "../ui/alert";
 import { Button } from '../ui/button';
@@ -179,7 +180,7 @@ export function AdminProductList() {
                 <div className="flex items-center justify-between pt-2">
                   <div className="space-y-1">
                     <p className="text-xl font-bold text-black">
-                      ${product.price?.toFixed(2)}
+                      {formatPrice(product.price)}
                     </p>
                     <Badge variant={product.stock > 10 ? "default" : product.stock > 0 ? "secondary" : "destructive"} className="text-xs">
                       Stock: {product.stock}

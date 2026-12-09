@@ -1,62 +1,67 @@
-
 "use client";
 
 import Image from 'next/image';
-import type { CartItem } from '../../types/index';
-import { Button } from '../../components/ui/button';
-import { Input } from '../../components/ui/input';
+import Link from 'next/link';
 import { Trash2, Plus, Minus } from 'lucide-react';
+import type { CartItem } from '../../types/index';
 import { useCart } from '../../context/CartContext';
+import { formatPrice } from '../../lib/format';
 
-interface CartItemCardProps {
-  item: CartItem;
-}
-
-export function CartItemCard({ item }: CartItemCardProps) {
+export function CartItemCard({ item }: { item: CartItem }) {
   const { updateQuantity, removeFromCart } = useCart();
 
-  const handleQuantityChange = (newQuantity: number) => {
-    updateQuantity(item.id, newQuantity);
-  };
-
   return (
-    <div className="flex items-center gap-4 p-4 border-b">
-      <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-md border">
-        <Image 
-            src={item.imageUrl} 
-            alt={item.name} 
-            layout="fill" 
-            objectFit="cover"
-            data-ai-hint={item.imageHint}
-        />
+    <div className="flex gap-4 py-5 sm:gap-5">
+      <Link
+        href={`/products/${item.id}`}
+        className="relative h-24 w-24 shrink-0 overflow-hidden rounded-2xl border bg-muted sm:h-28 sm:w-28"
+      >
+        {item.imageUrl && (
+          <Image src={item.imageUrl} alt={item.name} fill sizes="112px" className="object-contain p-2" data-ai-hint={item.imageHint} />
+        )}
+      </Link>
+
+      <div className="flex min-w-0 flex-1 flex-col justify-between gap-3">
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{item.category}</p>
+            <Link href={`/products/${item.id}`} className="line-clamp-2 font-semibold hover:text-brand">
+              {item.name}
+            </Link>
+            <p className="mt-0.5 text-sm text-muted-foreground">{formatPrice(item.price)} each</p>
+          </div>
+          <button
+            onClick={() => removeFromCart(item.id)}
+            className="grid h-9 w-9 shrink-0 cursor-pointer place-items-center rounded-full text-muted-foreground transition hover:bg-destructive/10 hover:text-destructive"
+            aria-label={`Remove ${item.name}`}
+          >
+            <Trash2 className="h-4 w-4" />
+          </button>
+        </div>
+
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex h-10 items-center rounded-full border border-input bg-card">
+            <button
+              onClick={() => updateQuantity(item.id, item.quantity - 1)}
+              disabled={item.quantity <= 1}
+              className="grid h-10 w-10 cursor-pointer place-items-center rounded-full hover:bg-muted disabled:cursor-not-allowed disabled:opacity-40"
+              aria-label="Decrease quantity"
+            >
+              <Minus className="h-3.5 w-3.5" />
+            </button>
+            <span className="w-8 text-center text-sm font-semibold tabular-nums">{item.quantity}</span>
+            <button
+              onClick={() => updateQuantity(item.id, item.quantity + 1)}
+              disabled={item.quantity >= item.stock}
+              className="grid h-10 w-10 cursor-pointer place-items-center rounded-full hover:bg-muted disabled:cursor-not-allowed disabled:opacity-40"
+              aria-label="Increase quantity"
+            >
+              <Plus className="h-3.5 w-3.5" />
+            </button>
+          </div>
+          <p className="font-display text-lg font-bold">{formatPrice(item.price * item.quantity)}</p>
+        </div>
       </div>
-      <div className="flex-grow">
-        <h3 className="font-semibold text-lg">{item.name}</h3>
-        <p className="text-sm text-muted-foreground">{item.category}</p>
-        <p className="text-md font-medium text-primary mt-1">${item.price.toFixed(2)}</p>
-      </div>
-      <div className="flex items-center gap-2">
-        <Button variant="outline" size="icon" onClick={() => handleQuantityChange(item.quantity - 1)} disabled={item.quantity <= 1} className="border-gray-300 hover:bg-gray-100 cursor-pointer">
-          <Minus className="h-4 w-4" />
-        </Button>
-        <Input 
-          type="number" 
-          value={item.quantity} 
-          onChange={(e) => handleQuantityChange(parseInt(e.target.value))}
-          className="w-16 h-9 text-center"
-          min="1"
-          max={item.stock}
-        />
-        <Button variant="outline" size="icon" onClick={() => handleQuantityChange(item.quantity + 1)} disabled={item.quantity >= item.stock} className="border-gray-300 hover:bg-gray-100 cursor-pointer">
-          <Plus className="h-4 w-4" />
-        </Button>
-      </div>
-      <div className="text-lg font-semibold w-24 text-right">
-        ${(item.price * item.quantity).toFixed(2)}
-      </div>
-      <Button variant="ghost" size="icon" onClick={() => removeFromCart(item.id)} className="text-red-600 hover:text-red-700 hover:bg-red-50 cursor-pointer">
-        <Trash2 className="h-5 w-5" />
-      </Button>
     </div>
   );
 }

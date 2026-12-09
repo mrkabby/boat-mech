@@ -1,11 +1,14 @@
 export const productCategories: string[] = [
   'Generators',
+  'Industrial Equipment',
+  'Construction Equipment',
   'Pumps',
-  'Ladders',
-  'Hand Tools',
   'Power Tools',
+  'Hand Tools',
+  'Ladders',
   'Safety Equipment',
   'Hardware',
+  'Spare Parts',
   'Maintenance',
 ];
 

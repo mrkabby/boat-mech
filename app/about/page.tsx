@@ -1,159 +1,83 @@
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../components/ui/card';
-import { Button } from '../components/ui/button';
 import Link from 'next/link';
-import { Users, Award, Clock, MapPin } from 'lucide-react';
 import type { Metadata } from 'next';
+import { ArrowRight, BadgeCheck, Gauge, Wrench, Handshake, Zap, Factory, HardHat } from 'lucide-react';
+import { Button } from '../components/ui/button';
+import { site } from '../lib/site';
 
 export const metadata: Metadata = {
-  title: 'About Us - Boat Mech Tool & Hardware Store',
-  description: 'Learn about Boat Mech, your trusted partner for quality tools and hardware. Serving professionals and DIY enthusiasts since our founding.',
+  title: 'About',
+  description: `${site.name} supplies generators (10–1,000 kVA) and industrial equipment from Spintex Road, Accra.`,
 };
+
+const values = [
+  { icon: BadgeCheck, title: 'Quality first', text: 'We stock equipment we would run ourselves — built for Ghana\u2019s heat, dust and long hours.' },
+  { icon: Gauge, title: 'Honest advice', text: 'We size your generator to your real load, not the biggest unit on the floor.' },
+  { icon: Wrench, title: 'Here after the sale', text: 'Our workshop in Lashibi, Tema keeps your equipment serviced and running.' },
+  { icon: Handshake, title: 'Built on relationships', text: 'Homeowners, contractors and factories come back because we pick up the phone.' },
+];
+
+const offer = [
+  { icon: Zap, title: 'Generators', text: 'Diesel and petrol sets from 10 kVA standby units to 1,000 kVA prime-power installations.' },
+  { icon: Factory, title: 'Industrial equipment', text: 'Compressors, welding machines, pumps and plant for workshops and factories.' },
+  { icon: HardHat, title: 'Construction equipment', text: 'Demolition breakers, mixers and power tools for sites of every size.' },
+];
 
 export default function AboutPage() {
   return (
-    <div className="min-h-screen">
-      {/* Hero Section */}
-      <section className="bg-gradient-to-br from-gray-50 to-gray-100 py-20">
-        <div className="container mx-auto px-4 text-center">
-          <h1 className="text-4xl md:text-5xl font-bold text-gray-900 mb-6">
-            About Boat Mech
+    <div>
+      <section className="relative overflow-hidden bg-primary text-primary-foreground">
+        <div className="container relative py-20 md:py-28">
+          <p className="text-sm font-semibold uppercase tracking-[0.2em] text-accent">About Boatmech</p>
+          <h1 className="mt-4 max-w-3xl text-4xl font-bold leading-tight md:text-6xl">
+            Keeping Ghana&apos;s homes and industries powered.
           </h1>
-          <p className="text-xl text-gray-600 max-w-3xl mx-auto">
-            Your trusted partner for quality tools and hardware. We&apos;ve been serving professionals 
-            and DIY enthusiasts with reliable products and expert service.
+          <p className="mt-6 max-w-2xl text-lg text-white/65">
+            {site.name} is a power and industrial equipment supplier on Spintex Road, Accra. We sell, advise on and
+            support the machines that keep businesses running when the grid can&apos;t.
           </p>
         </div>
       </section>
 
-      {/* Story Section */}
-      <section className="py-16">
-        <div className="container mx-auto px-4">
-          <div className="max-w-4xl mx-auto">
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
-              <div>
-                <h2 className="text-3xl font-bold text-gray-900 mb-6">Our Story</h2>
-                <p className="text-gray-600 mb-4">
-                  Founded with a simple mission: to provide high-quality tools and hardware 
-                  that professionals can rely on and DIY enthusiasts can trust. What started 
-                  as a small local shop has grown into a comprehensive tool and hardware store 
-                  serving customers nationwide.
-                </p>
-                <p className="text-gray-600 mb-6">
-                  We understand that the right tool can make all the difference in a project. 
-                  That&apos;s why we carefully curate our selection, partnering with trusted brands 
-                  and manufacturers who share our commitment to quality and reliability.
-                </p>
-                <Button asChild>
-                  <Link href="/shop">Browse Our Products</Link>
-                </Button>
+      <section className="container grid gap-6 py-20 md:grid-cols-3">
+        {offer.map(({ icon: Icon, title, text }) => (
+          <div key={title} className="rounded-3xl border bg-card p-8">
+            <span className="grid h-12 w-12 place-items-center rounded-2xl bg-accent text-accent-foreground">
+              <Icon className="h-6 w-6" />
+            </span>
+            <h2 className="mt-6 text-xl font-bold">{title}</h2>
+            <p className="mt-2 text-muted-foreground">{text}</p>
+          </div>
+        ))}
+      </section>
+
+      <section className="bg-secondary/60 py-20">
+        <div className="container">
+          <p className="text-sm font-semibold uppercase tracking-[0.2em] text-brand">What we stand for</p>
+          <h2 className="mt-2 text-3xl font-bold md:text-4xl">How we work</h2>
+          <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {values.map(({ icon: Icon, title, text }) => (
+              <div key={title} className="rounded-3xl border bg-card p-6">
+                <Icon className="h-6 w-6 text-brand" />
+                <h3 className="mt-5 text-lg font-semibold">{title}</h3>
+                <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{text}</p>
               </div>
-              <div className="bg-gray-100 rounded-lg p-8 text-center">
-                <h3 className="text-2xl font-bold text-gray-900 mb-4">Our Mission</h3>
-                <p className="text-gray-600">
-                  To empower makers, builders, and creators with the tools they need to bring 
-                  their projects to life. We believe in quality, reliability, and exceptional 
-                  customer service.
-                </p>
-              </div>
-            </div>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* Values Section */}
-      <section className="py-16 bg-gray-50">
-        <div className="container mx-auto px-4">
-          <div className="text-center mb-12">
-            <h2 className="text-3xl font-bold text-gray-900 mb-4">What We Stand For</h2>
-            <p className="text-lg text-gray-600 max-w-2xl mx-auto">
-              Our core values guide everything we do
-            </p>
+      <section className="container py-20">
+        <div className="flex flex-col items-start justify-between gap-6 rounded-[2rem] bg-primary p-10 text-primary-foreground md:flex-row md:items-center md:p-14">
+          <div>
+            <h2 className="text-3xl font-bold md:text-4xl">Ready to get powered up?</h2>
+            <p className="mt-2 text-white/65">Browse the catalogue or talk to us about your project.</p>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-            <Card className="text-center">
-              <CardHeader>
-                <Award className="h-12 w-12 text-gray-800 mx-auto mb-4" />
-                <CardTitle>Quality First</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <CardDescription>
-                  We only stock tools and hardware that meet our high standards for quality and durability.
-                </CardDescription>
-              </CardContent>
-            </Card>
-            <Card className="text-center">
-              <CardHeader>
-                <Users className="h-12 w-12 text-gray-800 mx-auto mb-4" />
-                <CardTitle>Customer Focus</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <CardDescription>
-                  Your success is our success. We&apos;re here to help you find the right tools for your projects.
-                </CardDescription>
-              </CardContent>
-            </Card>
-            <Card className="text-center">
-              <CardHeader>
-                <Clock className="h-12 w-12 text-gray-800 mx-auto mb-4" />
-                <CardTitle>Reliability</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <CardDescription>
-                  Count on us for consistent availability, fast shipping, and dependable service.
-                </CardDescription>
-              </CardContent>
-            </Card>
-            <Card className="text-center">
-              <CardHeader>
-                <MapPin className="h-12 w-12 text-gray-800 mx-auto mb-4" />
-                <CardTitle>Community</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <CardDescription>
-                  We&apos;re proud to support local contractors, businesses, and DIY enthusiasts.
-                </CardDescription>
-              </CardContent>
-            </Card>
-          </div>
-        </div>
-      </section>
-
-      {/* Stats Section */}
-      <section className="py-16">
-        <div className="container mx-auto px-4">
-          <div className="text-center mb-12">
-            <h2 className="text-3xl font-bold text-gray-900 mb-4">By the Numbers</h2>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            <div className="text-center">
-              <div className="text-4xl font-bold text-gray-800 mb-2">10,000+</div>
-              <p className="text-gray-600">Happy Customers</p>
-            </div>
-            <div className="text-center">
-              <div className="text-4xl font-bold text-gray-800 mb-2">500+</div>
-              <p className="text-gray-600">Quality Products</p>
-            </div>
-            <div className="text-center">
-              <div className="text-4xl font-bold text-gray-800 mb-2">99%</div>
-              <p className="text-gray-600">Customer Satisfaction</p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* CTA Section */}
-      <section className="py-16 bg-gray-900 text-white">
-        <div className="container mx-auto px-4 text-center">
-          <h2 className="text-3xl font-bold mb-4">Ready to Start Your Project?</h2>
-          <p className="text-xl mb-8 max-w-2xl mx-auto">
-            Let us help you find the perfect tools for your next project.
-          </p>
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Button asChild size="lg" className="bg-white text-black hover:bg-gray-100">
-              <Link href="/shop">Shop Now</Link>
+          <div className="flex flex-wrap gap-3">
+            <Button asChild size="lg" variant="accent">
+              <Link href="/shop">Shop now <ArrowRight /></Link>
             </Button>
-            <Button asChild size="lg" variant="outline" className="border-white text-white hover:bg-white hover:text-black">
-              <Link href="/contact">Contact Us</Link>
+            <Button asChild size="lg" variant="outline" className="border-white/20 bg-transparent text-white hover:bg-white/10">
+              <Link href="/contact">Contact us</Link>
             </Button>
           </div>
         </div>

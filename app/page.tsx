@@ -1,182 +1,303 @@
+import Link from 'next/link';
+import Image from 'next/image';
+import type { Metadata } from 'next';
+import {
+  ArrowRight,
+  ArrowUpRight,
+  Zap,
+  Factory,
+  HardHat,
+  Droplets,
+  Drill,
+  Wrench,
+  BadgeCheck,
+  Smartphone,
+  Gauge,
+  MessageCircle,
+  MapPin,
+  Phone,
+  Home as HomeIcon,
+  Building2,
+  Hospital,
+  Warehouse,
+} from 'lucide-react';
 import { getProducts } from './lib/server/products';
 import { ProductCard } from './components/products/ProductCard';
 import { Button } from './components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './components/ui/card';
-import { HeroCarousel } from './components/common/HeroCarousel';
-import Link from 'next/link';
-import { ArrowRight, Wrench, Truck, Shield, Star } from 'lucide-react';
-import type { Metadata } from 'next';
 import type { SerializedProduct } from './types';
+import { site, whatsappLink } from './lib/site';
 
 export const metadata: Metadata = {
-  title: 'Boat Mech - Your Premier Tool & Hardware Store',
-  description: 'Discover quality tools and hardware at Boat Mech. From power tools to hand tools, we have everything you need for your projects.',
+  title: `${site.name} – Generators & Industrial Equipment in Accra`,
+  description: site.description,
 };
 
+export const dynamic = 'force-dynamic';
+
+const HERO_IMAGE =
+  'https://images.unsplash.com/photo-1700318131252-ab19c871ab60?q=80&w=1480&auto=format&fit=crop';
+
+const categories = [
+  { name: 'Generators', blurb: '10 kVA – 1,000 kVA diesel & petrol sets', icon: Zap, span: 'md:col-span-2 md:row-span-2', featured: true },
+  { name: 'Industrial Equipment', blurb: 'Compressors, welders & plant', icon: Factory },
+  { name: 'Construction Equipment', blurb: 'Breakers, mixers & compactors', icon: HardHat },
+  { name: 'Pumps', blurb: 'Water, borehole & transfer pumps', icon: Droplets },
+  { name: 'Power Tools', blurb: 'Drills, grinders & saws', icon: Drill },
+];
+
+const powerRanges = [
+  { range: '10 – 30 kVA', use: 'Homes, shops & small offices', icon: HomeIcon },
+  { range: '40 – 150 kVA', use: 'Offices, hotels & filling stations', icon: Building2 },
+  { range: '200 – 500 kVA', use: 'Factories, hospitals & schools', icon: Hospital },
+  { range: '600 – 1,000 kVA', use: 'Heavy industry & estates', icon: Warehouse },
+];
+
+const reasons = [
+  { icon: BadgeCheck, title: 'Genuine equipment', text: 'Brand-new and verified units from trusted manufacturers — no guesswork.' },
+  { icon: Gauge, title: 'Expert sizing', text: 'Tell us your load. We recommend the right kVA so you don’t overpay or under-power.' },
+  { icon: Wrench, title: 'Workshop support', text: 'Servicing, repairs and parts from our workshop in Lashibi, Tema.' },
+  { icon: Smartphone, title: 'Pay your way', text: 'Mobile Money or card, secured by Paystack. Pickup or delivery.' },
+];
+
 export default async function HomePage() {
-  let featuredProducts: SerializedProduct[] = [];
-  
+  let featured: SerializedProduct[] = [];
   try {
-    const products = await getProducts();
-    featuredProducts = products.slice(0, 6); // Show first 6 products as featured
+    featured = (await getProducts()).slice(0, 8);
   } catch (error) {
     console.error('Error fetching products:', error);
   }
 
   return (
-    <div className="min-h-screen">
-      {/* Hero Carousel */}
-      <HeroCarousel />
+    <div>
+      {/* ───────── Hero ───────── */}
+      <section className="border-b bg-secondary text-foreground">
 
-      {/* Features Section */}
-      <section className="py-16 bg-gray-50">
-        <div className="container mx-auto px-4">
-          <div className="text-center mb-12">
-            <h2 className="text-3xl font-bold text-gray-900 mb-4">Why Choose Boat Mech?</h2>
-            <p className="text-lg text-gray-600 max-w-2xl mx-auto">
-              We&apos;re committed to providing the best tools and service for your projects
+        <div className="container grid items-center gap-8 py-12 md:py-16 lg:grid-cols-[1.1fr_1fr]">
+          <div className="animate-fade-up">
+            <span className="inline-flex items-center gap-2 rounded-md border bg-card px-3 py-1.5 text-sm font-medium text-muted-foreground">
+              <MapPin className="h-3.5 w-3.5 text-brand" /> Spintex Road, Accra · Serving all of Ghana
+            </span>
+            <h1 className="mt-6 text-4xl font-bold leading-[1.05] sm:text-5xl xl:text-6xl">
+              Reliable power,
+              <br />
+              <span className="text-brand">
+                10 kVA to 1,000 kVA.
+              </span>
+            </h1>
+            <p className="mt-6 max-w-xl text-lg leading-relaxed text-muted-foreground">
+              Generators, industrial machinery and construction equipment for homes, businesses and heavy industry —
+              backed by sizing advice and workshop support.
             </p>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            <Card className="text-center">
-              <CardHeader>
-                <Wrench className="h-12 w-12 text-gray-800 mx-auto mb-4" />
-                <CardTitle>Quality Tools</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <CardDescription>
-                  Premium tools from trusted brands that professionals rely on every day.
-                </CardDescription>
-              </CardContent>
-            </Card>
-            <Card className="text-center">
-              <CardHeader>
-                <Truck className="h-12 w-12 text-gray-800 mx-auto mb-4" />
-                <CardTitle>Fast Shipping</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <CardDescription>
-                  Quick and reliable delivery to get your tools when you need them.
-                </CardDescription>
-              </CardContent>
-            </Card>
-            <Card className="text-center">
-              <CardHeader>
-                <Shield className="h-12 w-12 text-gray-800 mx-auto mb-4" />
-                <CardTitle>Quality Guarantee</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <CardDescription>
-                  Every tool comes with our satisfaction guarantee and warranty support.
-                </CardDescription>
-              </CardContent>
-            </Card>
-          </div>
-        </div>
-      </section>
-
-      {/* Featured Products Section */}
-      <section className="py-16">
-        <div className="container mx-auto px-4">
-          <div className="text-center mb-12">
-            <h2 className="text-3xl font-bold text-gray-900 mb-4">Featured Products</h2>
-            <p className="text-lg text-gray-600 max-w-2xl mx-auto">
-              Discover our most popular tools and hardware
-            </p>
-          </div>
-          {featuredProducts.length > 0 ? (
-            <>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
-                {featuredProducts.map((product) => (
-                  <ProductCard key={product.id} product={product} />
-                ))}
-              </div>
-              <div className="text-center">
-                <Button asChild size="lg">
-                  <Link href="/shop">
-                    View All Products <ArrowRight className="ml-2 h-5 w-5" />
-                  </Link>
-                </Button>
-              </div>
-            </>
-          ) : (
-            <div className="text-center py-12">
-              <p className="text-gray-600 mb-6">New products coming soon!</p>
-              <Button asChild>
-                <Link href="/shop">Browse Shop</Link>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <Button asChild size="lg">
+                <Link href="/shop?category=Generators">
+                  Shop generators <ArrowRight />
+                </Link>
+              </Button>
+              <Button asChild size="lg" variant="outline">
+                <a href={whatsappLink('Hello Boatmech, I would like a quote.')} target="_blank" rel="noopener noreferrer">
+                  <MessageCircle /> Get a quote
+                </a>
               </Button>
             </div>
-          )}
-        </div>
-      </section>
 
-      {/* Testimonials Section */}
-      <section className="py-16 bg-gray-50">
-        <div className="container mx-auto px-4">
-          <div className="text-center mb-12">
-            <h2 className="text-3xl font-bold text-gray-900 mb-4">What Our Customers Say</h2>
+            <dl className="mt-12 grid max-w-lg grid-cols-3 gap-3 sm:gap-6 border-t pt-8">
+              {[
+                ['10–1,000', 'kVA range'],
+                ['MoMo', '& card payments'],
+                ['Workshop', 'after-sales care'],
+              ].map(([v, l]) => (
+                <div key={l}>
+                  <dt className="font-display text-xl font-bold text-foreground">{v}</dt>
+                  <dd className="mt-1 text-sm text-muted-foreground">{l}</dd>
+                </div>
+              ))}
+            </dl>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            <Card>
-              <CardContent className="pt-6">
-                <div className="flex items-center mb-4">
-                  {[...Array(5)].map((_, i) => (
-                    <Star key={i} className="h-5 w-5 fill-yellow-400 text-yellow-400" />
-                  ))}
+
+          <div className="relative animate-fade-up [animation-delay:150ms]">
+            <div className="relative aspect-[5/4] overflow-hidden rounded-xl border bg-muted">
+              <Image src={HERO_IMAGE} alt="Industrial generator" fill priority sizes="(max-width: 1024px) 100vw, 45vw" className="object-cover" />
+              <div className="absolute bottom-5 left-5 right-5 flex items-center justify-between gap-3 rounded-lg bg-card p-4 shadow-sm">
+                <div>
+                  <p className="text-xs text-muted-foreground">Need help choosing?</p>
+                  <p className="font-semibold">Talk to a power specialist</p>
                 </div>
-                <p className="text-gray-600 mb-4">
-                  &quot;Excellent selection of tools and fast shipping. The quality is exactly what I expected.&quot;
-                </p>
-                <p className="font-semibold text-gray-900">- Mike Johnson</p>
-                <p className="text-sm text-gray-500">Professional Contractor</p>
-              </CardContent>
-            </Card>
-            <Card>
-              <CardContent className="pt-6">
-                <div className="flex items-center mb-4">
-                  {[...Array(5)].map((_, i) => (
-                    <Star key={i} className="h-5 w-5 fill-yellow-400 text-yellow-400" />
-                  ))}
-                </div>
-                <p className="text-gray-600 mb-4">
-                  &quot;Great customer service and competitive prices. My go-to store for all hardware needs.&quot;
-                </p>
-                <p className="font-semibold text-gray-900">- Sarah Davis</p>
-                <p className="text-sm text-gray-500">DIY Enthusiast</p>
-              </CardContent>
-            </Card>
-            <Card>
-              <CardContent className="pt-6">
-                <div className="flex items-center mb-4">
-                  {[...Array(5)].map((_, i) => (
-                    <Star key={i} className="h-5 w-5 fill-yellow-400 text-yellow-400" />
-                  ))}
-                </div>
-                <p className="text-gray-600 mb-4">
-                  &quot;Reliable tools that last. I&apos;ve been shopping here for years and never disappointed.&quot;
-                </p>
-                <p className="font-semibold text-gray-900">- Tom Rodriguez</p>
-                <p className="text-sm text-gray-500">Master Electrician</p>
-              </CardContent>
-            </Card>
+                <a href={site.phoneHref} className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-accent text-accent-foreground transition hover:scale-105" aria-label="Call Boatmech">
+                  <Phone className="h-5 w-5" />
+                </a>
+              </div>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* CTA Section */}
-      <section className="py-16 bg-gray-900 text-white">
-        <div className="container mx-auto px-4 text-center">
-          <h2 className="text-3xl font-bold mb-4">Ready to Get Started?</h2>
-          <p className="text-xl mb-8 max-w-2xl mx-auto">
-            Join thousands of satisfied customers who trust Boat Mech for their tool and hardware needs.
-          </p>
-          <Button asChild size="default" className="bg-white text-black hover:bg-gray-100 w-auto min-w-[160px] px-6 py-3">
-            <Link href="/shop">
-              Start Shopping <ArrowRight className="ml-2 h-4 w-4 sm:h-5 sm:w-5" />
+      {/* ───────── Categories ───────── */}
+      <section className="container py-20">
+        <SectionHeading eyebrow="Browse" title="Shop by category" href="/shop" linkLabel="View all" />
+        <div className="mt-10 grid auto-rows-[180px] grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-4">
+          {categories.map(({ name, blurb, icon: Icon, span, featured: isFeatured }) => (
+            <Link
+              key={name}
+              href={`/shop?category=${encodeURIComponent(name)}`}
+              className={`group relative flex flex-col justify-between overflow-hidden rounded-xl border p-6 transition-all hover:shadow-sm ${span ?? ''} ${
+                isFeatured ? 'bg-primary text-primary-foreground' : 'bg-card hover:border-foreground/10'
+              }`}
+            >
+              <span
+                className={`relative grid h-12 w-12 place-items-center rounded-2xl transition-transform group-hover:scale-110 ${
+                  isFeatured ? 'bg-accent text-accent-foreground' : 'bg-muted text-foreground'
+                }`}
+              >
+                <Icon className="h-6 w-6" />
+              </span>
+              <div className="relative flex items-end justify-between gap-4">
+                <div>
+                  <h3 className={`font-bold ${isFeatured ? 'text-3xl md:text-4xl' : 'text-lg'}`}>{name}</h3>
+                  <p className={`mt-1 text-sm ${isFeatured ? 'text-white/65' : 'text-muted-foreground'}`}>{blurb}</p>
+                </div>
+                <ArrowUpRight className="h-5 w-5 shrink-0 opacity-50 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:opacity-100" />
+              </div>
             </Link>
-          </Button>
+          ))}
         </div>
       </section>
+
+      {/* ───────── Power finder ───────── */}
+      <section className="bg-secondary/60 py-20">
+        <div className="container">
+          <SectionHeading eyebrow="Generator guide" title="What size do you need?" subtitle="A quick guide to common generator sizes. Message us your load and we'll confirm the exact kVA." />
+          <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {powerRanges.map(({ range, use, icon: Icon }, i) => (
+              <a
+                key={range}
+                href={whatsappLink(`Hello Boatmech, I'm interested in a ${range} generator for: `)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group relative overflow-hidden rounded-xl border bg-card p-6 transition-all hover:border-brand/40 hover:shadow-sm"
+              >
+                <div className="flex items-center justify-between">
+                  <Icon className="h-6 w-6 text-muted-foreground transition group-hover:text-brand" />
+                  <span className="flex gap-1">
+                    {Array.from({ length: 4 }).map((_, b) => (
+                      <span key={b} className={`h-4 w-1.5 rounded-full ${b <= i ? 'bg-accent' : 'bg-muted'}`} />
+                    ))}
+                  </span>
+                </div>
+                <p className="mt-8 font-display text-3xl font-bold">{range}</p>
+                <p className="mt-2 text-sm text-muted-foreground">{use}</p>
+                <span className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-brand">
+                  Ask for a quote <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" />
+                </span>
+              </a>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ───────── Featured ───────── */}
+      <section className="container py-20">
+        <SectionHeading eyebrow="In stock now" title="Featured equipment" href="/shop" linkLabel="Shop all" />
+        {featured.length > 0 ? (
+          <div className="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {featured.map((product) => (
+              <ProductCard key={product.id} product={product} />
+            ))}
+          </div>
+        ) : (
+          <div className="mt-10 rounded-xl border border-dashed p-12 text-center text-muted-foreground">
+            New stock is on its way. In the meantime,{' '}
+            <a href={whatsappLink()} className="font-semibold text-brand hover:underline">
+              ask us on WhatsApp
+            </a>{' '}
+            what&apos;s available.
+          </div>
+        )}
+      </section>
+
+      {/* ───────── Why us ───────── */}
+      <section className="container pb-20">
+        <div className="grid gap-10 rounded-xl border bg-card p-8 md:p-12 lg:grid-cols-[1fr_1.6fr]">
+          <div>
+            <p className="text-sm font-semibold uppercase tracking-[0.2em] text-brand">Why Boatmech</p>
+            <h2 className="mt-3 text-3xl font-bold md:text-4xl">Power equipment you can count on.</h2>
+            <p className="mt-4 text-muted-foreground">
+              From a 10 kVA standby set for your home to a 1,000 kVA prime-power unit for a factory, we help you buy right and keep it running.
+            </p>
+            <Button asChild className="mt-8">
+              <Link href="/about">
+                About us <ArrowRight />
+              </Link>
+            </Button>
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2">
+            {reasons.map(({ icon: Icon, title, text }) => (
+              <div key={title} className="rounded-2xl bg-muted/60 p-6">
+                <span className="grid h-11 w-11 place-items-center rounded-xl bg-card text-brand shadow-sm">
+                  <Icon className="h-5 w-5" />
+                </span>
+                <h3 className="mt-4 text-lg font-semibold">{title}</h3>
+                <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{text}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ───────── Showroom ───────── */}
+      <section className="container pb-24">
+        <div className="relative overflow-hidden rounded-xl bg-accent p-8 text-accent-foreground md:p-12">
+          <div className="relative grid items-center gap-8 md:grid-cols-[1.4fr_1fr]">
+            <div>
+              <h2 className="text-3xl font-bold md:text-4xl">Visit our Spintex showroom</h2>
+              <p className="mt-3 max-w-lg text-accent-foreground/75">
+                See generators running before you buy. Our team will walk you through options, fuel use and installation.
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-3 md:justify-end">
+              <Button asChild size="lg">
+                <Link href="/contact">
+                  <MapPin /> Get directions
+                </Link>
+              </Button>
+              <Button asChild size="lg" variant="outline" className="border-accent-foreground/20 bg-white/40 hover:bg-white/60">
+                <a href={site.phoneHref}>
+                  <Phone /> Call us
+                </a>
+              </Button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+}
+
+function SectionHeading({
+  eyebrow,
+  title,
+  subtitle,
+  href,
+  linkLabel,
+}: {
+  eyebrow: string;
+  title: string;
+  subtitle?: string;
+  href?: string;
+  linkLabel?: string;
+}) {
+  return (
+    <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
+      <div>
+        <p className="text-sm font-semibold uppercase tracking-[0.2em] text-brand">{eyebrow}</p>
+        <h2 className="mt-2 text-3xl font-bold md:text-4xl">{title}</h2>
+        {subtitle && <p className="mt-3 max-w-2xl text-muted-foreground">{subtitle}</p>}
+      </div>
+      {href && (
+        <Link href={href} className="group inline-flex items-center gap-1.5 text-sm font-semibold hover:text-brand">
+          {linkLabel} <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" />
+        </Link>
+      )}
     </div>
   );
 }

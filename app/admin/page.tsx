@@ -8,6 +8,7 @@ import AdminStatusChecker from '../components/AdminStatusChecker';
 import { getProducts } from '../lib/server/products';
 import { getUsers } from '../lib/server/users';
 import { getOrders } from '../lib/server/orders';
+import { formatPrice } from '../lib/format';
 
 export const metadata: Metadata = {
   title: 'Admin Dashboard - Boat Mech',
@@ -125,7 +126,7 @@ export default async function AdminDashboardPage() {
             />
             <StatsCard
               title="Total Revenue"
-              value={`$${stats.totalRevenue.toFixed(2)}`}
+              value={formatPrice(stats.totalRevenue)}
               icon={DollarSign}
               description="Total paid orders"
             />

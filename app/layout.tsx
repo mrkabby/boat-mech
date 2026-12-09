@@ -1,32 +1,26 @@
-// app/layout.tsx
-
 import type { Metadata } from 'next';
-import { Inter } from 'next/font/google';
+import { Inter, Space_Grotesk } from 'next/font/google';
 import './globals.css';
 import { AppProviders } from './components/Providers';
 import { cn } from './lib/utils';
 import { ConditionalLayout } from './components/ConditionalLayout';
+import { site } from './lib/site';
 
-// Font
-const inter = Inter({
-  subsets: ['latin'],
-  variable: '--font-inter',
-});
+const inter = Inter({ subsets: ['latin'], variable: '--font-inter' });
+const display = Space_Grotesk({ subsets: ['latin'], variable: '--font-grotesk' });
 
-// ✅ Static metadata (now supported again)
 export const metadata: Metadata = {
-  title: 'Boat Mech - Your Tool & Hardware Expert',
-  description: 'Find all your tools, generators, pumps, ladders, and hardware equipment at Boat Mech.',
+  title: {
+    default: `${site.name} – Generators & Industrial Equipment in Accra`,
+    template: `%s | ${site.shortName}`,
+  },
+  description: site.description,
 };
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className={cn('min-h-screen bg-background font-sans antialiased', inter.variable)}>
+      <body className={cn('min-h-screen bg-background font-sans antialiased', inter.variable, display.variable)}>
         <AppProviders>
           <div className="relative flex min-h-screen flex-col">
             <ConditionalLayout>{children}</ConditionalLayout>

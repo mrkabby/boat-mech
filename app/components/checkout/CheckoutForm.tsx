@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useAuth } from '../../context/AuthContext';
 import { useCart } from '../../context/CartContext';
 import { useToast } from '../../hooks/use-toast';
+import { formatPrice } from '../../lib/format';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui/card';
 import { Button } from '../ui/button';
 import { Input } from '../ui/input';
@@ -371,7 +372,7 @@ export function CheckoutForm() {
                     <p className="font-medium text-black">{item.name}</p>
                     <p className="text-sm text-gray-600">Qty: {item.quantity}</p>
                   </div>
-                  <p className="font-medium text-black">₵{(item.price * item.quantity).toFixed(2)}</p>
+                  <p className="font-medium text-black">{formatPrice(item.price * item.quantity)}</p>
                 </div>
               )) : (
                 <p className="text-gray-500 text-center py-4">No items in cart</p>
@@ -383,16 +384,16 @@ export function CheckoutForm() {
             <div className="space-y-2">
               <div className="flex justify-between text-gray-600">
                 <span>Subtotal</span>
-                <span>₵{getCartTotal().toFixed(2)}</span>
+                <span>{formatPrice(getCartTotal())}</span>
               </div>
               <div className="flex justify-between text-gray-600">
                 <span>Delivery</span>
-                <span>₵15.00</span>
+                <span>{formatPrice(15)}</span>
               </div>
               <Separator />
               <div className="flex justify-between text-lg font-bold text-black">
                 <span>Total</span>
-                <span>₵{(getCartTotal() + 15).toFixed(2)}</span>
+                <span>{formatPrice(getCartTotal() + 15)}</span>
               </div>
             </div>
             
