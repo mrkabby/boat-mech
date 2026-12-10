@@ -13,6 +13,14 @@ interface ProductCardProps {
   product: SerializedProduct;
 }
 
+const categoryFallbacks: Record<string, string> = {
+  Generators: 'https://images.unsplash.com/photo-1581092160607-ee22621dd758?q=80&w=900&auto=format&fit=crop',
+  'Industrial Equipment': 'https://images.unsplash.com/photo-1504917595217-d4dc5ebe6122?q=80&w=900&auto=format&fit=crop',
+  'Construction Equipment': 'https://images.unsplash.com/photo-1504307651254-35680f356dfd?q=80&w=900&auto=format&fit=crop',
+  Pumps: 'https://images.unsplash.com/photo-1544724569-5f546fd6f2b5?q=80&w=900&auto=format&fit=crop',
+  'Power Tools': 'https://images.unsplash.com/photo-1504148455328-c376907d081c?q=80&w=900&auto=format&fit=crop',
+};
+
 export function ProductCard({ product }: ProductCardProps) {
   const { addToCart } = useCart();
   const [added, setAdded] = useState(false);
@@ -28,16 +36,14 @@ export function ProductCard({ product }: ProductCardProps) {
   return (
     <div className="group relative flex h-full flex-col overflow-hidden rounded-2xl border bg-card transition-all duration-300 hover:-translate-y-1 hover:border-foreground/10 hover:shadow-[0_20px_40px_-20px_rgb(15_23_42/0.25)]">
       <Link href={`/products/${product.id}`} className="relative block aspect-[4/3] overflow-hidden bg-muted">
-        {product.imageUrl ? (
-          <Image
-            src={product.imageUrl}
+        <Image
+            src={product.imageUrl || categoryFallbacks[product.category] || categoryFallbacks.Generators}
             alt={product.name}
             fill
             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-            className="object-contain p-6 transition-transform duration-500 group-hover:scale-105"
+            className={product.imageUrl ? 'object-contain bg-white p-6 transition-transform duration-500 group-hover:scale-105' : 'object-cover transition-transform duration-500 group-hover:scale-105'}
             data-ai-hint={product.imageHint}
           />
-        ) : null}
         <span className="absolute left-3 top-3 rounded-full bg-card/90 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground shadow-sm backdrop-blur">
           {product.category}
         </span>

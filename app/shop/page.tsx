@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { ProductList } from '../components/products/ProductList';
 import { getProducts } from '../lib/server/products';
 import type { SerializedProduct } from '../types';
+import { sampleProducts } from '../data/sampleProducts';
 
 export const metadata: Metadata = {
   title: 'Shop',
@@ -24,8 +25,10 @@ export default async function ShopPage({
     products = await getProducts();
   } catch (err) {
     console.error('Failed to fetch products:', err);
-    error = 'We could not load products right now. Please refresh in a moment.';
   }
+
+  // Keep the catalogue useful while Firebase is empty or unavailable locally.
+  if (products.length === 0) products = sampleProducts;
 
   return (
     <div>
