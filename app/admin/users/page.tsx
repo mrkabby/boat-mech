@@ -9,6 +9,9 @@ export const metadata: Metadata = {
   description: 'View and manage user accounts and roles.',
 };
 
+// User records come from Firebase Admin and must be loaded at request time.
+export const dynamic = 'force-dynamic';
+
 export default async function ManageUsersPage() {
   const users = await getUsers();
 

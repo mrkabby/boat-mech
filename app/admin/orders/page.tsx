@@ -8,6 +8,9 @@ export const metadata: Metadata = {
   description: 'View and manage customer orders and shipments.',
 };
 
+// Orders come from Firebase Admin and must be loaded at request time.
+export const dynamic = 'force-dynamic';
+
 export default async function ManageOrdersPage() {
   const orders = await getOrders();
 

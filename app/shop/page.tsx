@@ -20,7 +20,7 @@ export default async function ShopPage({
   const { category = 'All', q = '' } = await searchParams;
 
   let products: SerializedProduct[] = [];
-  let error: string | null = null;
+  const error: string | null = null;
   try {
     products = await getProducts();
   } catch (err) {
