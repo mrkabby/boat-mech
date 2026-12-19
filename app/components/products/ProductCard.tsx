@@ -7,6 +7,7 @@ import { useState } from 'react';
 import type { SerializedProduct } from '../../types/index';
 import { useCart } from '../../context/CartContext';
 import { formatPrice } from '../../lib/format';
+import { whatsappLink } from '../../lib/site';
 import { cn } from '../../lib/utils';
 
 interface ProductCardProps {
@@ -80,9 +81,13 @@ export function ProductCard({ product }: ProductCardProps) {
         <div className="mt-auto flex items-end justify-between gap-3 pt-2">
           <div>
             <p className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">Price</p>
-            <p className="font-display text-xl font-bold">{formatPrice(product.price)}</p>
+            <p className="font-display text-xl font-bold">{product.quoteOnly ? 'On request' : formatPrice(product.price)}</p>
           </div>
-          <button
+          {product.quoteOnly ? (
+            <a href={whatsappLink(`Hello Boatmech, please quote ${product.name}.`)} className="rounded-full border px-3 py-2 text-sm font-semibold">
+              Get a quote
+            </a>
+          ) : <button
             onClick={handleAdd}
             disabled={!inStock}
             aria-label={`Add ${product.name} to cart`}
@@ -92,7 +97,7 @@ export function ProductCard({ product }: ProductCardProps) {
             )}
           >
             {added ? <Check className="h-5 w-5" /> : <Plus className="h-5 w-5" />}
-          </button>
+          </button>}
         </div>
       </div>
     </div>

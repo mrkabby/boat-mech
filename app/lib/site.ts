@@ -5,7 +5,7 @@ export const site = {
   shortName: 'Boatmech',
   tagline: 'Generators & industrial power equipment',
   description:
-    'Boatmech Enterprise supplies generators from 10 kVA to 1,000 kVA, industrial and construction equipment, pumps and power tools in Accra, Ghana.',
+    'Boatmech Enterprise supplies generators from 10 kVA to 2,000 kVA, industrial and construction equipment, pumps and power tools in Accra, Ghana.',
   phoneDisplay: '+233 24 450 4773',
   phoneHref: 'tel:+233244504773',
   whatsappNumber: '233244504773',
@@ -24,6 +24,7 @@ export const site = {
   mapQuery: 'Boatmech Enterprise Spintex Road Accra',
   // Flat delivery fee in GH₵ (also charged in CheckoutForm)
   deliveryFee: 15,
+  onlineDeliveryRegion: 'Greater Accra',
 } as const;
 
 export function whatsappLink(message?: string) {

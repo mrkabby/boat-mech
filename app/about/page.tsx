@@ -6,7 +6,7 @@ import { site } from '../lib/site';
 
 export const metadata: Metadata = {
   title: 'About',
-  description: `${site.name} supplies generators (10–1,000 kVA) and industrial equipment from Spintex Road, Accra.`,
+  description: `${site.name} supplies generators (10–2,000 kVA) and industrial equipment from Spintex Road, Accra.`,
 };
 
 const values = [
@@ -21,6 +21,9 @@ const offer = [
   { icon: Factory, title: 'Industrial equipment', text: 'Compressors, welding machines, pumps and plant for workshops and factories.' },
   { icon: HardHat, title: 'Construction equipment', text: 'Demolition breakers, mixers and power tools for sites of every size.' },
 ];
+
+const mission = 'To provide the best and quality products and services to our customers both in Ghana and beyond through value driven expertise.';
+const vision = 'Our vision is to be a household name internationally in the provision of quality services to customers through continuous improvement, sustainability and innovation driven by the integrity, teamwork and creativity of our people.';
 
 export default function AboutPage() {
   return (
@@ -48,6 +51,21 @@ export default function AboutPage() {
             <p className="mt-2 text-muted-foreground">{text}</p>
           </div>
         ))}
+      </section>
+
+      <section className="bg-muted/50 py-20">
+        <div className="container grid gap-6 md:grid-cols-2">
+          <div className="rounded-3xl border bg-card p-8 md:p-10">
+            <p className="text-sm font-semibold uppercase tracking-[0.2em] text-brand">Our mission</p>
+            <h2 className="mt-3 text-2xl font-bold md:text-3xl">Quality products, dependable service.</h2>
+            <p className="mt-4 leading-relaxed text-muted-foreground">{mission}</p>
+          </div>
+          <div className="rounded-3xl border bg-primary p-8 text-primary-foreground md:p-10">
+            <p className="text-sm font-semibold uppercase tracking-[0.2em] text-accent">Our vision</p>
+            <h2 className="mt-3 text-2xl font-bold md:text-3xl">A trusted name in quality service.</h2>
+            <p className="mt-4 leading-relaxed text-white/70">{vision}</p>
+          </div>
+        </div>
       </section>
 
       <section className="bg-secondary/60 py-20">

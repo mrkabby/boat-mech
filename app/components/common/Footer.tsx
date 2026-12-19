@@ -14,7 +14,8 @@ const shopLinks = [
 const companyLinks = [
   { href: '/about', label: 'About us' },
   { href: '/contact', label: 'Contact' },
-  { href: '/profile', label: 'My orders' },
+  { href: '/orders', label: 'My orders' },
+  { href: '/policies', label: 'Delivery, returns and privacy' },
   { href: '/cart', label: 'Cart' },
 ];
 

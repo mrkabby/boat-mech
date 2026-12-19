@@ -1,9 +1,12 @@
 "use server";
 
+import { requireAdmin } from '../lib/server/auth';
+
 import { updateUserRole, toggleUserStatus } from '../lib/server/users';
 import { revalidatePath } from 'next/cache';
 
 export async function updateUserRoleAction(uid: string, role: 'user' | 'admin'): Promise<void> {
+  await requireAdmin();
   try {
     await updateUserRole(uid, role);
     revalidatePath('/admin/users');
@@ -14,6 +17,7 @@ export async function updateUserRoleAction(uid: string, role: 'user' | 'admin'):
 }
 
 export async function toggleUserStatusAction(uid: string, disabled: boolean): Promise<void> {
+  await requireAdmin();
   try {
     await toggleUserStatus(uid, disabled);
     revalidatePath('/admin/users');

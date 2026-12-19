@@ -2,12 +2,11 @@ import type { Metadata } from 'next';
 import { ProductList } from '../components/products/ProductList';
 import { getProducts } from '../lib/server/products';
 import type { SerializedProduct } from '../types';
-import { sampleProducts } from '../data/sampleProducts';
 
 export const metadata: Metadata = {
   title: 'Shop',
   description:
-    'Shop generators (10 kVA – 1,000 kVA), industrial and construction equipment, pumps and power tools from Boatmech Enterprise, Accra.',
+    'Shop generators (10 kVA – 2,000 kVA), industrial and construction equipment, pumps and power tools from Boatmech Enterprise, Accra.',
 };
 
 export const dynamic = 'force-dynamic';
@@ -26,9 +25,6 @@ export default async function ShopPage({
   } catch (err) {
     console.error('Failed to fetch products:', err);
   }
-
-  // Keep the catalogue useful while Firebase is empty or unavailable locally.
-  if (products.length === 0) products = sampleProducts;
 
   return (
     <div>

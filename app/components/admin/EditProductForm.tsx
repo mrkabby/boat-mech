@@ -20,8 +20,9 @@ const productSchema = z.object({
   name: z.string().min(1, 'Product name is required'),
   description: z.string().min(10, 'Description must be at least 10 characters'),
   price: z.number().min(0, 'Price must be positive'),
-  stock: z.number().min(0, 'Stock must be non-negative'),
+  stock: z.number().int().min(0, 'Stock must be non-negative'),
   category: z.string().min(1, 'Category is required'),
+  quoteOnly: z.boolean().optional(),
   sku: z.string().optional(),
 });
 
@@ -66,6 +67,7 @@ export function EditProductForm({ productId }: EditProductFormProps) {
           description: product.description || '',
           price: product.price || 0,
           stock: product.stock || 0,
+          quoteOnly: product.quoteOnly === true,
           category: product.category || '',
           sku: product.sku || '',
         });
@@ -149,7 +151,7 @@ export function EditProductForm({ productId }: EditProductFormProps) {
       const productData = {
         ...data,
         imageUrl,
-        updatedAt: new Date().toISOString(),
+        originalStock: form.formState.defaultValues?.stock,
       };
 
       const response = await fetch(`/api/products/${productId}`, {
@@ -161,7 +163,7 @@ export function EditProductForm({ productId }: EditProductFormProps) {
       });
 
       if (!response.ok) {
-        throw new Error('Failed to update product');
+        throw new Error((await response.json()).error ?? 'Failed to update product');
       }
 
       toast({
@@ -174,7 +176,7 @@ export function EditProductForm({ productId }: EditProductFormProps) {
       console.error('Error updating product:', error);
       toast({
         title: 'Error',
-        description: 'Failed to update product. Please try again.',
+        description: error instanceof Error ? error.message : 'Failed to update product.',
         variant: 'destructive',
       });
     } finally {
@@ -308,6 +310,18 @@ export function EditProductForm({ productId }: EditProductFormProps) {
             )}
           />
 
+          <FormField
+            control={form.control}
+            name="quoteOnly"
+            render={({ field }) => (
+              <FormItem className="flex items-center gap-2 space-y-0">
+                <FormControl>
+                  <input type="checkbox" checked={field.value ?? false} onChange={event => field.onChange(event.target.checked)} />
+                </FormControl>
+                <FormLabel>WhatsApp quote only (no online checkout)</FormLabel>
+              </FormItem>
+            )}
+          />
           <FormField
             control={form.control}
             name="category"

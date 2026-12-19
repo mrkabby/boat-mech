@@ -53,12 +53,13 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
   }, [cartItems, isLoading]);
 
   const addToCart = (product: BaseProduct, quantityToAdd: number = 1) => {
+    if (product.quoteOnly || product.stock <= 0) return;
     setCartItems(prevItems => {
       const existingItem = prevItems.find(item => item.id === product.id);
       if (existingItem) {
         return prevItems.map(item =>
           item.id === product.id
-            ? { ...item, quantity: Math.min(item.quantity + quantityToAdd, product.stock) } 
+            ? { ...product, quantity: Math.min(item.quantity + quantityToAdd, product.stock) }
             : item
         );
       }

@@ -43,15 +43,17 @@ export async function getUsers(): Promise<UserRecord[]> {
 
 export async function updateUserRole(uid: string, role: 'user' | 'admin'): Promise<void> {
   try {
+    if (role !== 'user' && role !== 'admin') throw new Error('Invalid role');
+    const user = await adminAuth.getUser(uid);
     // Set custom claims
-    await adminAuth.setCustomUserClaims(uid, { role });
+    await adminAuth.setCustomUserClaims(uid, { ...user.customClaims, role });
 
     // Also update Firestore for consistency
     const userDocRef = adminDb.collection('users').doc(uid);
-    await userDocRef.update({
+    await userDocRef.set({
       role,
       updatedAt: admin.firestore.FieldValue.serverTimestamp(),
-    });
+    }, { merge: true });
 
     console.log(`Successfully updated role for user ${uid} to ${role}`);
   } catch (error) {

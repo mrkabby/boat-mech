@@ -1,14 +1,16 @@
+import { currentAdmin } from '../../lib/server/auth';
 import { NextRequest, NextResponse } from 'next/server';
 import cloudinary from '../../lib/cloudinary';
 
 export async function POST(request: NextRequest) {
+  if (!await currentAdmin()) return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
   try {
     const formData = await request.formData();
     const file = formData.get('file') as File;
     const folder = formData.get('folder') as string || 'products';
 
-    if (!file) {
-      return NextResponse.json({ error: 'No file provided' }, { status: 400 });
+    if (!(file instanceof File) || file.size === 0 || file.size > 5 * 1024 * 1024 || !/^image\/(jpeg|png|webp|gif)$/.test(file.type) || folder !== 'products') {
+      return NextResponse.json({ error: 'Upload a JPEG, PNG, WebP or GIF under 5 MB' }, { status: 400 });
     }
 
     // Convert file to buffer
@@ -20,7 +22,7 @@ export async function POST(request: NextRequest) {
       cloudinary.uploader.upload_stream(
         {
           folder: `boat-mech/${folder}`,
-          resource_type: 'auto',
+          resource_type: 'image',
           transformation: [
             { width: 800, height: 600, crop: 'limit' },
             { quality: 'auto' },
@@ -54,11 +56,12 @@ export async function POST(request: NextRequest) {
 }
 
 export async function DELETE(request: NextRequest) {
+  if (!await currentAdmin()) return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
   try {
     const { searchParams } = new URL(request.url);
     const publicId = searchParams.get('public_id');
 
-    if (!publicId) {
+    if (!publicId || !/^boat-mech\/products\/[a-zA-Z0-9_.-]+$/.test(publicId)) {
       return NextResponse.json({ error: 'No public_id provided' }, { status: 400 });
     }
 

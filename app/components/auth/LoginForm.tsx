@@ -22,7 +22,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter }
 import { useAuth } from "../../context/AuthContext";
 import { useToast } from "../../hooks/use-toast";
 import { Loader2 } from "lucide-react";
-import { getAuth, onAuthStateChanged } from "firebase/auth"; 
+
 
 const formSchema = z.object({
   email: z.string().email({ message: "Invalid email address." }),
@@ -31,7 +31,7 @@ const formSchema = z.object({
 
 export function LoginForm() {
   const router = useRouter();
-  const { login } = useAuth();
+  const { login, loginWithGoogle } = useAuth();
   const { toast } = useToast();
   const [isLoading, setIsLoading] = useState(false);
 
@@ -47,30 +47,37 @@ export function LoginForm() {
     setIsLoading(true);
     const success = await login(values.email, values.password);
     setIsLoading(false);
-   if (success) {
-  toast({ title: "Login Successful", description: "Welcome back!" });
-
-  // 🔁 Wait for Firebase to emit the current user
-  const auth = getAuth();
-  onAuthStateChanged(auth, async (user) => {
-    if (user) {
-      const token = await user.getIdToken(true);
-      console.log("✅ Firebase ID Token:", token);
+    if (success) {
+      toast({ title: "Login Successful", description: "Welcome back!" });
+      const redirect = new URLSearchParams(window.location.search).get('redirect') ?? '/';
+      let target = '/';
+      try {
+        const destination = new URL(redirect, window.location.origin);
+        if (destination.origin === window.location.origin) target = destination.href;
+      } catch {
+        // Invalid targets fall back to the storefront.
+      }
+      router.replace(target);
     } else {
-      console.error("❌ Still no authenticated user after state change.");
-    }
-  });
-
-  router.push("/");
-}
-
-   else {
       toast({
         title: "Login Failed",
         description: "Invalid email or password. Please try again.",
         variant: "destructive",
       });
       form.setError("password", { type: "manual", message: "Invalid email or password."})
+    }
+  }
+
+  async function handleGoogleLogin() {
+    setIsLoading(true);
+    const success = await loginWithGoogle();
+    setIsLoading(false);
+    if (success) {
+      toast({ title: 'Login Successful', description: 'Welcome back!' });
+      const redirect = new URLSearchParams(window.location.search).get('redirect') ?? '/';
+      router.replace(redirect.startsWith('/') ? redirect : '/');
+    } else {
+      toast({ title: 'Google Login Failed', description: 'Please try again.', variant: 'destructive' });
     }
   }
 
@@ -83,6 +90,15 @@ export function LoginForm() {
         </CardDescription>
       </CardHeader>
       <CardContent>
+        <Button type="button" variant="outline" className="mb-6 w-full" onClick={handleGoogleLogin} disabled={isLoading}>
+          <span className="mr-2 font-bold text-blue-600">G</span>
+          Continue with Google
+        </Button>
+        <div className="mb-6 flex items-center gap-3 text-xs text-muted-foreground">
+          <span className="h-px flex-1 bg-border" />
+          or use email
+          <span className="h-px flex-1 bg-border" />
+        </div>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
             <FormField

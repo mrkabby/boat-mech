@@ -1,3 +1,4 @@
+import { requireAdminPage } from '../lib/server/auth';
 
 import type { Metadata } from 'next';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../components/ui/card';
@@ -52,6 +53,7 @@ async function getDashboardStats() {
 }
 
 export default async function AdminDashboardPage() {
+  await requireAdminPage();
   const stats = await getDashboardStats();
   return (
     <div className="space-y-8">

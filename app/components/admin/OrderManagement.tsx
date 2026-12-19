@@ -1,6 +1,8 @@
 "use client";
 
 import { useState, useTransition } from 'react';
+import { useRouter } from 'next/navigation';
+import { recordRefundAction } from '../../actions/orders';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui/card';
 import { Button } from '../ui/button';
 import { Badge } from '../ui/badge';
@@ -20,6 +22,8 @@ interface OrderManagementProps {
 }
 
 export default function OrderManagement({ initialOrders, onUpdateStatus, onDeleteOrder }: OrderManagementProps) {
+  const router = useRouter();
+  const [refundReference, setRefundReference] = useState('');
   const [orders, setOrders] = useState<SerializedOrder[]>(initialOrders);
   const [selectedOrder, setSelectedOrder] = useState<SerializedOrder | null>(null);
   const [trackingNumber, setTrackingNumber] = useState('');
@@ -31,7 +35,7 @@ export default function OrderManagement({ initialOrders, onUpdateStatus, onDelet
       await onUpdateStatus(orderId, newStatus, trackingNumber || undefined);
       
       setOrders(prev => prev.map(order => 
-        order.id === orderId ? { ...order, status: newStatus, trackingNumber: trackingNumber || order.trackingNumber } : order
+        order.id === orderId ? { ...order, status: newStatus, fulfillmentIssue: newStatus === 'processing' ? false : order.fulfillmentIssue, trackingNumber: trackingNumber || order.trackingNumber } : order
       ));
 
       toast({
@@ -215,6 +219,7 @@ export default function OrderManagement({ initialOrders, onUpdateStatus, onDelet
                     
                     <TableCell>
                       <span className="text-sm">{order.items.length} item(s)</span>
+                      {order.fulfillmentIssue && <p className="text-sm font-semibold text-destructive">Stock review required</p>}
                     </TableCell>
                     
                     <TableCell>
@@ -249,7 +254,7 @@ export default function OrderManagement({ initialOrders, onUpdateStatus, onDelet
                       <div className="flex items-center gap-2">
                         <Dialog>
                           <DialogTrigger asChild>
-                            <Button variant="outline" size="sm" onClick={() => setSelectedOrder(order)}>
+                            <Button variant="outline" size="sm" onClick={() => { setSelectedOrder(order); setRefundReference(''); }}>
                               <Eye className="h-3 w-3" />
                             </Button>
                           </DialogTrigger>
@@ -262,11 +267,32 @@ export default function OrderManagement({ initialOrders, onUpdateStatus, onDelet
                             </DialogHeader>
                             {selectedOrder && (
                               <div className="space-y-4">
+                                {selectedOrder.notes && <p className="text-sm">{selectedOrder.notes}</p>}
+                                {selectedOrder.paymentMethod === 'Paystack' && selectedOrder.paymentStatus === 'paid' && (
+                                  <div className="space-y-2 rounded-lg border p-3">
+                                    <p className="text-sm">Process the full refund in Paystack, then verify it here using its refund reference.</p>
+                                    <Input aria-label="Paystack refund reference" value={refundReference} onChange={event => setRefundReference(event.target.value)} />
+                                    <Button size="sm" disabled={isPending || !refundReference.trim()} onClick={() => startTransition(async () => {
+                                      try {
+                                        const error = await recordRefundAction(selectedOrder.id, refundReference.trim());
+                                        if (error) throw new Error(error);
+                                        const refunded = { ...selectedOrder, paymentStatus: 'refunded', status: 'cancelled', fulfillmentIssue: false } as const;
+                                        setSelectedOrder(refunded);
+                                        setOrders(previous => previous.map(order => order.id === refunded.id ? refunded : order));
+                                        router.refresh();
+                                        toast({ title: 'Full refund verified' });
+                                      } catch (error) {
+                                        toast({ title: 'Refund not recorded', description: error instanceof Error ? error.message : undefined, variant: 'destructive' });
+                                      }
+                                    })}>Verify refund</Button>
+                                  </div>
+                                )}
                                 <div className="grid grid-cols-2 gap-4">
                                   <div>
                                     <h4 className="font-medium">Customer Information</h4>
                                     <p className="text-sm text-muted-foreground">{selectedOrder.userEmail}</p>
                                     <p className="text-sm text-muted-foreground">{selectedOrder.shippingAddress.fullName}</p>
+                                    <p className="text-sm text-muted-foreground">{selectedOrder.shippingAddress.phoneNumber}</p>
                                   </div>
                                   <div>
                                     <h4 className="font-medium">Shipping Address</h4>
@@ -311,7 +337,7 @@ export default function OrderManagement({ initialOrders, onUpdateStatus, onDelet
                           onValueChange={(value: SerializedOrder['status']) => 
                             startTransition(() => handleStatusUpdate(order.id, value))
                           }
-                          disabled={isPending}
+                          disabled={isPending || (order.paymentMethod === 'Paystack' && order.paymentStatus !== 'paid')}
                         >
                           <SelectTrigger className="w-32">
                             <SelectValue />
@@ -321,7 +347,7 @@ export default function OrderManagement({ initialOrders, onUpdateStatus, onDelet
                             <SelectItem value="processing">Processing</SelectItem>
                             <SelectItem value="shipped">Shipped</SelectItem>
                             <SelectItem value="delivered">Delivered</SelectItem>
-                            <SelectItem value="cancelled">Cancelled</SelectItem>
+                            <SelectItem value="cancelled" disabled={order.paymentMethod === 'Paystack'}>Cancelled</SelectItem>
                           </SelectContent>
                         </Select>
 
@@ -345,7 +371,7 @@ export default function OrderManagement({ initialOrders, onUpdateStatus, onDelet
 
                         <AlertDialog>
                           <AlertDialogTrigger asChild>
-                            <Button variant="destructive" size="sm" disabled={isPending}>
+                            <Button variant="destructive" size="sm" disabled={isPending || order.paymentMethod === 'Paystack' || order.paymentStatus === 'paid' || order.paymentStatus === 'refunded'}>
                               <Trash2 className="h-3 w-3" />
                             </Button>
                           </AlertDialogTrigger>

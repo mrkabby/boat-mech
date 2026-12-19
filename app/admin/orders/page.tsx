@@ -1,3 +1,4 @@
+import { requireAdminPage } from '../../lib/server/auth';
 import type { Metadata } from 'next';
 import { getOrders } from '../../lib/server/orders';
 import OrderManagement from '../../components/admin/OrderManagement';
@@ -12,6 +13,7 @@ export const metadata: Metadata = {
 export const dynamic = 'force-dynamic';
 
 export default async function ManageOrdersPage() {
+  await requireAdminPage();
   const orders = await getOrders();
 
   return (

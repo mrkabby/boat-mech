@@ -45,7 +45,7 @@ const categoryImages: Record<string, string> = {
 };
 
 const categories = [
-  { name: 'Generators', blurb: '10 kVA – 1,000 kVA diesel & petrol sets', icon: Zap, span: 'md:col-span-2 md:row-span-2', featured: true },
+  { name: 'Generators', blurb: '10 kVA – 2,000 kVA diesel & petrol sets', icon: Zap, span: 'md:col-span-2 md:row-span-2', featured: true },
   { name: 'Industrial Equipment', blurb: 'Compressors, welders & plant', icon: Factory },
   { name: 'Construction Equipment', blurb: 'Breakers, mixers & compactors', icon: HardHat },
   { name: 'Pumps', blurb: 'Water, borehole & transfer pumps', icon: Droplets },
@@ -56,7 +56,7 @@ const powerRanges = [
   { range: '10 – 30 kVA', use: 'Homes, shops & small offices', icon: HomeIcon },
   { range: '40 – 150 kVA', use: 'Offices, hotels & filling stations', icon: Building2 },
   { range: '200 – 500 kVA', use: 'Factories, hospitals & schools', icon: Hospital },
-  { range: '600 – 1,000 kVA', use: 'Heavy industry & estates', icon: Warehouse },
+  { range: '600 – 2,000 kVA', use: 'Heavy industry & estates', icon: Warehouse },
 ];
 
 const reasons = [
@@ -64,6 +64,15 @@ const reasons = [
   { icon: Gauge, title: 'Expert sizing', text: 'Tell us your load. We recommend the right kVA so you don’t overpay or under-power.' },
   { icon: Wrench, title: 'Workshop support', text: 'Servicing, repairs and parts from our workshop in Lashibi, Tema.' },
   { icon: Smartphone, title: 'Pay your way', text: 'Mobile Money or card, secured by Paystack. Pickup or delivery.' },
+];
+
+const loyalCustomers = [
+  'Sunu Insurance, Spintex', 'Amandi, Tema Industrial Area', 'Romco Ltd, Tema Industrial Area, Prampram',
+  'Endpoint Homeopathic Clinic, Accra and Kumasi', 'Crystal House, Tema Community 10', 'Equity Assurance, Cantonment',
+  'Tupperware, Spintex', 'Xpert Security, Spintex', 'KGM Industries, Spintex', 'Dynatech, Spintex',
+  'EAP Consult, Accra', 'The Redeemed Church of God, Achimota', 'Hotel Berlin, Spintex',
+  'Damasar Construction Ltd, Adjiringanor East Legon', 'Kwasi Nyantakyi, former GFA President',
+  'Nhyira Kwadwo Spot, Spintex', 'NASK Herbal Clinic',
 ];
 
 export default async function HomePage() {
@@ -90,7 +99,7 @@ export default async function HomePage() {
               Reliable power,
               <br />
               <span className="text-accent">
-                10 kVA to 1,000 kVA.
+                10 kVA to 2,000 kVA.
               </span>
             </h1>
             <p className="mt-6 max-w-xl text-lg leading-relaxed text-muted-foreground">
@@ -233,7 +242,7 @@ export default async function HomePage() {
             <p className="text-sm font-semibold uppercase tracking-[0.2em] text-brand">Why Boatmech</p>
             <h2 className="mt-3 text-3xl font-bold md:text-4xl">Power equipment you can count on.</h2>
             <p className="mt-4 text-muted-foreground">
-              From a 10 kVA standby set for your home to a 1,000 kVA prime-power unit for a factory, we help you buy right and keep it running.
+              From a 10 kVA standby set for your home to a 2,000 kVA prime-power unit for a factory, we help you buy right and keep it running.
             </p>
             <Button asChild className="mt-8">
               <Link href="/about">
@@ -256,6 +265,22 @@ export default async function HomePage() {
       </section>
 
       {/* ───────── Showroom ───────── */}
+      <section className="bg-secondary/60 py-20">
+        <div className="container">
+          <SectionHeading eyebrow="Trusted by" title="Our loyal customers" subtitle="A few of the businesses and institutions that trust Boatmech for equipment sales and maintenance." />
+          <div className="mt-10 overflow-hidden rounded-2xl border bg-card">
+            <div className="flex w-max animate-[marquee_45s_linear_infinite] gap-4 p-6 hover:[animation-play-state:paused]">
+              {[...loyalCustomers, ...loyalCustomers].map((customer, index) => (
+                <div key={`${customer}-${index}`} className="flex min-w-[220px] items-center rounded-xl border bg-background px-5 py-4 text-sm font-medium shadow-sm">
+                  <span className="mr-3 h-2 w-2 shrink-0 rounded-full bg-accent" />
+                  {customer}
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
       <section className="container pb-24">
         <div className="relative overflow-hidden rounded-xl bg-accent p-8 text-accent-foreground md:p-12">
           <div className="relative grid items-center gap-8 md:grid-cols-[1.4fr_1fr]">

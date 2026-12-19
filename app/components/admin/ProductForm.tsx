@@ -22,8 +22,6 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../..
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../../components/ui/select";
 import { useToast } from "../../hooks/use-toast";
 import { Loader2 } from "lucide-react";
-import type { NewProduct, Product } from "../../types";
-import { addProduct } from "../../data/products";
 import { productCategories } from "../../lib/constants/products";
 import { CloudinaryUpload } from "../ui/cloudinary-upload";
 
@@ -31,8 +29,9 @@ import { CloudinaryUpload } from "../ui/cloudinary-upload";
 const productFormSchema = z.object({
   name: z.string().min(3, { message: "Product name must be at least 3 characters." }),
   description: z.string().min(10, { message: "Description must be at least 10 characters." }),
-  price: z.coerce.number().positive({ message: "Price must be a positive number." }),
+  price: z.coerce.number().nonnegative({ message: "Price must be non-negative." }),
   category: z.string().min(1, { message: "Category is required." }),
+  quoteOnly: z.boolean().optional(),
   imageUrl: z.string().min(1, { message: "Please upload an image." }),
   cloudinaryPublicId: z.string().optional(),
   imageHint: z.string()
@@ -41,20 +40,18 @@ const productFormSchema = z.object({
       message: "Image hint should be one or two keywords.",
     }),
   stock: z.coerce.number().int().nonnegative({ message: "Stock must be a non-negative integer." }),
-});
+}).refine(product => product.quoteOnly || product.price > 0, { path: ['price'], message: 'Enter a price for online checkout.' });
 
 type ProductFormValues = z.infer<typeof productFormSchema>;
 
 interface ProductFormProps {
   initialData?: ProductFormValues;
-  onSubmitSuccess?: (data: Product) => void;
   cardTitle?: ReactNode;
   cardDescription?: ReactNode;
 }
 
 export function ProductForm({
   initialData,
-  onSubmitSuccess,
   cardTitle = "Add New Product",
   cardDescription = "Fill in the details below to add a new product to the catalog."
 }: ProductFormProps) {
@@ -77,23 +74,17 @@ export function ProductForm({
   });
 
   async function onSubmit(values: ProductFormValues) {
-    console.log("Submitting values:", values);
     setIsLoading(true);
     try {
-      const newProductData: NewProduct = { ...values };
-      const addedProduct = await addProduct(newProductData);
-
-      toast({
-        title: "Product Added Successfully",
-        description: `${addedProduct.name} has been added to the catalog.`,
+      const response = await fetch('/api/products', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(values),
       });
-
-      if (onSubmitSuccess) {
-        onSubmitSuccess(addedProduct);
-      } else {
-        router.push("/admin/products");
-        router.refresh();
-      }
+      if (!response.ok) throw new Error('Could not add product');
+      toast({ title: 'Product added', description: values.name });
+      router.push('/admin/products');
+      router.refresh();
 
       if (!initialData) {
         form.reset();
@@ -181,6 +172,18 @@ export function ProductForm({
               />
             </div>
 
+            <FormField
+              control={form.control}
+              name="quoteOnly"
+              render={({ field }) => (
+                <FormItem className="flex items-center gap-2 space-y-0">
+                  <FormControl>
+                    <input type="checkbox" checked={field.value ?? false} onChange={event => field.onChange(event.target.checked)} />
+                  </FormControl>
+                  <FormLabel>WhatsApp quote only (no online checkout)</FormLabel>
+                </FormItem>
+              )}
+            />
             <FormField
               control={form.control}
               name="category"

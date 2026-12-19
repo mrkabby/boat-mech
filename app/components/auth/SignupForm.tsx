@@ -35,7 +35,7 @@ const formSchema = z.object({
 
 export function SignupForm() {
   const router = useRouter();
-  const { signup } = useAuth();
+  const { signup, loginWithGoogle } = useAuth();
   const { toast } = useToast();
   const [isLoading, setIsLoading] = useState(false);
 
@@ -65,6 +65,18 @@ export function SignupForm() {
     }
   }
 
+  async function handleGoogleSignup() {
+    setIsLoading(true);
+    const success = await loginWithGoogle();
+    setIsLoading(false);
+    if (success) {
+      toast({ title: 'Account ready', description: 'Welcome to Boat Mech!' });
+      router.replace('/');
+    } else {
+      toast({ title: 'Google Sign Up Failed', description: 'Please try again.', variant: 'destructive' });
+    }
+  }
+
   return (
     <Card className="w-full max-w-md shadow-xl">
       <CardHeader>
@@ -74,6 +86,15 @@ export function SignupForm() {
         </CardDescription>
       </CardHeader>
       <CardContent>
+        <Button type="button" variant="outline" className="mb-6 w-full" onClick={handleGoogleSignup} disabled={isLoading}>
+          <span className="mr-2 font-bold text-blue-600">G</span>
+          Continue with Google
+        </Button>
+        <div className="mb-6 flex items-center gap-3 text-xs text-muted-foreground">
+          <span className="h-px flex-1 bg-border" />
+          or create with email
+          <span className="h-px flex-1 bg-border" />
+        </div>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
             <FormField

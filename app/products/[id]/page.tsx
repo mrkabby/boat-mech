@@ -34,7 +34,7 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
 
   const inStock = product.stock > 0;
   const lowStock = inStock && product.stock <= 5;
-  const enquiry = whatsappLink(`Hello Boatmech, I'm interested in: ${product.name} (${formatPrice(product.price)}). Is it available?`);
+  const enquiry = whatsappLink(`Hello Boatmech, I'm interested in: ${product.name} (${product.quoteOnly ? 'Price on request' : formatPrice(product.price)}). Is it available?`);
 
   return (
     <div className="space-y-20">
@@ -90,7 +90,7 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
                 </div>
               ) : null}
               <div className="flex flex-wrap items-center gap-4">
-                <p className="font-display text-4xl font-bold">{formatPrice(product.price)}</p>
+                <p className="font-display text-4xl font-bold">{product.quoteOnly ? 'Price on request' : formatPrice(product.price)}</p>
                 <span
                   className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${
                     !inStock ? 'bg-destructive/10 text-destructive' : lowStock ? 'bg-accent/20 text-accent-foreground' : 'bg-success/15 text-success'
@@ -105,7 +105,7 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
             <p className="whitespace-pre-line leading-relaxed text-muted-foreground">{product.description}</p>
 
             <div className="space-y-3 rounded-3xl border bg-card p-5">
-              <AddToCartButton product={product} disabled={!inStock} />
+              {!product.quoteOnly && <AddToCartButton product={product} disabled={!inStock} />}
               <div className="grid grid-cols-2 gap-3">
                 <a
                   href={enquiry}
@@ -144,7 +144,7 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
             <dl className="divide-y rounded-3xl border text-sm">
               {[
                 ['Category', product.category],
-                ['Availability', inStock ? `${product.stock} units` : 'Out of stock'],
+                ['Availability', product.quoteOnly ? 'Contact us for a quote' : inStock ? `${product.stock} units` : 'Out of stock'],
                 ['Product ID', product.id],
               ].map(([k, v]) => (
                 <div key={k} className="flex justify-between gap-4 px-5 py-3.5">
