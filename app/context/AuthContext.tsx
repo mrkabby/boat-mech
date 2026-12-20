@@ -94,15 +94,11 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     try {
       const { user: signedIn } = await signInWithEmailAndPassword(auth, email, pass);
       const token = await signedIn.getIdTokenResult();
-      if (token.claims.role === 'admin') {
-        const response = await fetch('/api/admin-session', {
-          method: 'POST',
-          headers: { Authorization: `Bearer ${token.token}` },
-        });
-        if (!response.ok) throw new Error('Could not establish administrator session');
-      } else {
-        await fetch('/api/admin-session', { method: 'DELETE' });
-      }
+      const response = await fetch('/api/admin-session', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token.token}` },
+      });
+      if (!response.ok) await fetch('/api/admin-session', { method: 'DELETE' });
       // onAuthStateChanged will handle setting the user state from Firestore
       return true; // No need to setIsLoading(false) here, onAuthStateChanged handles it
     } catch (error) {
@@ -117,15 +113,11 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     try {
       const { user: signedIn } = await signInWithPopup(auth, new GoogleAuthProvider());
       const token = await signedIn.getIdTokenResult();
-      if (token.claims.role === 'admin') {
-        const response = await fetch('/api/admin-session', {
-          method: 'POST',
-          headers: { Authorization: `Bearer ${token.token}` },
-        });
-        if (!response.ok) throw new Error('Could not establish administrator session');
-      } else {
-        await fetch('/api/admin-session', { method: 'DELETE' });
-      }
+      const response = await fetch('/api/admin-session', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token.token}` },
+      });
+      if (!response.ok) await fetch('/api/admin-session', { method: 'DELETE' });
       return true;
     } catch (error) {
       console.error('Google login error:', error);

@@ -4,6 +4,7 @@ import { revalidatePath } from 'next/cache';
 import { currentAdmin } from '../../../lib/server/auth';
 import { NextRequest, NextResponse } from 'next/server';
 import { adminDb } from '../../../lib/firebaseAdmin';
+import { writeAuditLog } from '../../../lib/server/audit';
 
 export async function GET(
   request: NextRequest,
@@ -37,7 +38,8 @@ export async function PUT(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
-  if (!await currentAdmin()) return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+  const actor = await currentAdmin();
+  if (!actor) return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
   try {
     const { id } = await params;
     const body = await request.json().catch(() => null);
@@ -60,6 +62,7 @@ export async function PUT(
     if (result !== 200) {
       return NextResponse.json({ error: result === 409 ? 'Stock changed. Reload before editing.' : 'Product not found' }, { status: result });
     }
+    await writeAuditLog({ actor, action: 'update', entityType: 'product', entityId: id, entityLabel: input.data.name, changes: input.data });
     revalidatePath('/');
     revalidatePath('/shop');
     revalidatePath(`/products/${id}`);
@@ -80,7 +83,8 @@ export async function DELETE(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
-  if (!await currentAdmin()) return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+  const actor = await currentAdmin();
+  if (!actor) return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
   try {
     const { id } = await params;
     
@@ -92,6 +96,7 @@ export async function DELETE(
     
     // Delete the product
     await adminDb.collection('products').doc(id).delete();
+    await writeAuditLog({ actor, action: 'delete', entityType: 'product', entityId: id, entityLabel: productDoc.get('name') });
     revalidatePath('/');
     revalidatePath('/shop');
     revalidatePath(`/products/${id}`);

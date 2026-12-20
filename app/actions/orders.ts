@@ -30,9 +30,9 @@ export async function updateOrderStatusAction(
   status: SerializedOrder['status'],
   trackingNumber?: string
 ): Promise<void> {
-  await requireAdmin();
+  const actor = await requireAdmin();
   try {
-    await updateOrderStatus(orderId, status, trackingNumber);
+    await updateOrderStatus(orderId, status, trackingNumber, actor);
     revalidatePath('/admin/orders');
   } catch (error) {
     console.error('Error in updateOrderStatusAction:', error);
@@ -41,9 +41,9 @@ export async function updateOrderStatusAction(
 }
 
 export async function deleteOrderAction(orderId: string): Promise<void> {
-  await requireAdmin();
+  const actor = await requireAdmin();
   try {
-    await deleteOrder(orderId);
+    await deleteOrder(orderId, actor);
     revalidatePath('/admin/orders');
   } catch (error) {
     console.error('Error in deleteOrderAction:', error);

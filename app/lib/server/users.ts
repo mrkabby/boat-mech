@@ -1,5 +1,6 @@
 import { adminAuth, adminDb } from '../firebaseAdmin';
 import * as admin from 'firebase-admin';
+import { writeAuditLog } from './audit';
 
 export interface UserRecord {
   uid: string;
@@ -20,7 +21,8 @@ export async function getUsers(): Promise<UserRecord[]> {
     for (const userRecord of listUsersResult.users) {
       // Get custom claims to check role
       const customClaims = userRecord.customClaims || {};
-      const role = (customClaims.role as 'user' | 'admin') || 'user';
+      const isConfiguredSuperAdmin = userRecord.email?.trim().toLowerCase() === process.env.SUPER_ADMIN_EMAIL?.trim().toLowerCase();
+      const role: 'user' | 'admin' = isConfiguredSuperAdmin ? 'admin' : ((customClaims.role as 'user' | 'admin') || 'user');
 
       users.push({
         uid: userRecord.uid,
@@ -41,7 +43,7 @@ export async function getUsers(): Promise<UserRecord[]> {
   }
 }
 
-export async function updateUserRole(uid: string, role: 'user' | 'admin'): Promise<void> {
+export async function updateUserRole(uid: string, role: 'user' | 'admin', actor: admin.auth.UserRecord): Promise<void> {
   try {
     if (role !== 'user' && role !== 'admin') throw new Error('Invalid role');
     const user = await adminAuth.getUser(uid);
@@ -55,6 +57,8 @@ export async function updateUserRole(uid: string, role: 'user' | 'admin'): Promi
       updatedAt: admin.firestore.FieldValue.serverTimestamp(),
     }, { merge: true });
 
+    await writeAuditLog({ actor, action: 'role_change', entityType: 'user', entityId: uid, entityLabel: user.email, changes: { role } });
+
     console.log(`Successfully updated role for user ${uid} to ${role}`);
   } catch (error) {
     console.error('Error updating user role:', error);
@@ -62,9 +66,11 @@ export async function updateUserRole(uid: string, role: 'user' | 'admin'): Promi
   }
 }
 
-export async function toggleUserStatus(uid: string, disabled: boolean): Promise<void> {
+export async function toggleUserStatus(uid: string, disabled: boolean, actor: admin.auth.UserRecord): Promise<void> {
   try {
     await adminAuth.updateUser(uid, { disabled });
+    const user = await adminAuth.getUser(uid);
+    await writeAuditLog({ actor, action: 'status_change', entityType: 'user', entityId: uid, entityLabel: user.email, changes: { disabled } });
     console.log(`Successfully ${disabled ? 'disabled' : 'enabled'} user ${uid}`);
   } catch (error) {
     console.error('Error updating user status:', error);

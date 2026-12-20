@@ -28,5 +28,11 @@ service cloud.firestore {
       allow read: if request.auth != null && 
         request.auth.token.role == 'admin';
     }
+
+    // Audit logs are written only by Firebase Admin SDK and readable by admins.
+    match /auditLogs/{logId} {
+      allow read: if request.auth != null && request.auth.token.role in ['admin', 'superadmin'];
+      allow write: if false;
+    }
   }
 }

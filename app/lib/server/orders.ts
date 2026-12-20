@@ -1,6 +1,7 @@
 import { adminDb } from '../firebaseAdmin';
 import { Order, SerializedOrder } from '../../types';
 import * as admin from 'firebase-admin';
+import { writeAuditLog } from './audit';
 
 export async function getOrders(): Promise<SerializedOrder[]> {
   try {
@@ -32,7 +33,8 @@ export async function getOrders(): Promise<SerializedOrder[]> {
 export async function updateOrderStatus(
   orderId: string, 
   status: Order['status'],
-  trackingNumber?: string
+  trackingNumber?: string,
+  actor?: admin.auth.UserRecord
 ): Promise<void> {
   try {
     const orderRef = adminDb.collection('orders').doc(orderId);
@@ -68,6 +70,7 @@ export async function updateOrderStatus(
         ...(tracking ? { trackingNumber: tracking } : {}),
       });
     });
+    if (actor) await writeAuditLog({ actor, action: 'status_change', entityType: 'order', entityId: orderId, changes: { status, trackingNumber: tracking ?? null } });
     console.log(`Successfully updated order ${orderId} status to ${status}`);
   } catch (error) {
     console.error('Error updating order status:', error);
@@ -96,7 +99,7 @@ export async function getOrderById(orderId: string): Promise<SerializedOrder | n
   }
 }
 
-export async function deleteOrder(orderId: string): Promise<void> {
+export async function deleteOrder(orderId: string, actor?: admin.auth.UserRecord): Promise<void> {
   try {
     const ref = adminDb.collection('orders').doc(orderId);
     await adminDb.runTransaction(async transaction => {
@@ -106,6 +109,7 @@ export async function deleteOrder(orderId: string): Promise<void> {
       }
       transaction.delete(ref);
     });
+    if (actor) await writeAuditLog({ actor, action: 'delete', entityType: 'order', entityId: orderId });
     console.log(`Successfully deleted order ${orderId}`);
   } catch (error) {
     console.error('Error deleting order:', error);
