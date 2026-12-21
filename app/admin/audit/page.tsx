@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { requireAdminPage } from '../../lib/server/auth';
+import { requireSuperAdminPage } from '../../lib/server/auth';
 import { getAuditLogs } from '../../lib/server/audit';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../../components/ui/card';
 import { Badge } from '../../components/ui/badge';
@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: 'Audit Log - Boat Mech Admin' };
 export const dynamic = 'force-dynamic';
 
 export default async function AuditPage() {
-  await requireAdminPage();
+  await requireSuperAdminPage();
   const logs = await getAuditLogs();
 
   return (

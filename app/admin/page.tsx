@@ -1,4 +1,4 @@
-import { requireAdminPage } from '../lib/server/auth';
+import { currentAdmin, isSuperAdmin, requireAdminPage } from '../lib/server/auth';
 
 import type { Metadata } from 'next';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../components/ui/card';
@@ -54,6 +54,7 @@ async function getDashboardStats() {
 
 export default async function AdminDashboardPage() {
   await requireAdminPage();
+  const superAdmin = isSuperAdmin((await currentAdmin())!);
   const stats = await getDashboardStats();
   return (
     <div className="space-y-8">
@@ -66,7 +67,7 @@ export default async function AdminDashboardPage() {
         </CardHeader>
         <CardContent>
           <p className="mb-6 text-gray-700">
-            From this dashboard, you can manage products, view orders, and oversee users.
+            From this dashboard, you can manage products and view orders.
             Use the navigation sidebar to access different sections.
           </p>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -90,13 +91,13 @@ export default async function AdminDashboardPage() {
               icon={DollarSign}
               disabled={false} // Enabled
             />
-             <DashboardActionCard
+            {superAdmin && <DashboardActionCard
               title="Manage Users"
               description="View and manage user accounts."
               href="/admin/users"
               icon={Users}
               disabled={false} // Enabled
-            />
+            />}
           </div>
         </CardContent>
       </Card>

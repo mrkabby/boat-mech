@@ -54,7 +54,7 @@ export function SignupForm() {
     const success = await signup(values.email, values.password, values.name);
     setIsLoading(false);
     if (success) {
-      toast({ title: "Signup Successful", description: "Your account has been created. Please log in." });
+      toast({ title: "Check your email", description: "Verify your email address using the link we sent, then log in." });
       router.push("/login"); // Changed to redirect to login page
     } else {
       toast({

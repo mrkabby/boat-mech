@@ -16,11 +16,14 @@ const adminNavItems = [
   { href: '/admin/products/new', label: 'Add Product', icon: PlusSquare },
   { href: '/admin/products', label: 'Manage Products', icon: Package }, // Changed icon
   { href: '/admin/orders', label: 'View Orders', icon: DollarSign },
+];
+
+const superAdminNavItems = [
   { href: '/admin/users', label: 'Manage Users', icon: Users },
   { href: '/admin/audit', label: 'Audit Log', icon: ScrollText },
 ];
 
-export function AdminSidebar() {
+export function AdminSidebar({ superAdmin }: { superAdmin: boolean }) {
   const pathname = usePathname();
   const [isOpen, setIsOpen] = useState(false);
 
@@ -31,7 +34,7 @@ export function AdminSidebar() {
       </div>
       <Separator className="mb-4" />
       <nav className="flex flex-col space-y-2 flex-grow">
-        {adminNavItems.map((item) => (
+        {[...adminNavItems, ...(superAdmin ? superAdminNavItems : [])].map((item) => (
           <Button
             key={item.href}
             variant={pathname === item.href ? 'default' : 'ghost'}

@@ -47,7 +47,7 @@ export function LoginForm() {
     setIsLoading(true);
     const success = await login(values.email, values.password);
     setIsLoading(false);
-    if (success) {
+    if (success === 'success') {
       toast({ title: "Login Successful", description: "Welcome back!" });
       const redirect = new URLSearchParams(window.location.search).get('redirect') ?? '/';
       let target = '/';
@@ -61,10 +61,10 @@ export function LoginForm() {
     } else {
       toast({
         title: "Login Failed",
-        description: "Invalid email or password. Please try again.",
+        description: success === 'unverified' ? 'Please verify your email before signing in. Check your inbox for the verification link.' : 'Invalid email or password. Please try again.',
         variant: "destructive",
       });
-      form.setError("password", { type: "manual", message: "Invalid email or password."})
+      form.setError("password", { type: "manual", message: success === 'unverified' ? 'Verify your email before signing in.' : 'Invalid email or password.' })
     }
   }
 

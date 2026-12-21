@@ -39,6 +39,12 @@ export async function requireAdminPage() {
   if (!await currentAdmin()) redirect('/login?redirect=/admin');
 }
 
+export async function requireSuperAdminPage() {
+  const user = await currentAdmin();
+  if (!user) redirect('/login?redirect=/admin');
+  if (!isSuperAdmin(user)) redirect('/admin');
+}
+
 export async function requireAdmin() {
   const user = await currentAdmin();
   if (!user) throw new Error('Administrator access required');

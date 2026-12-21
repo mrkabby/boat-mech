@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from 'react';
-import { useState, useEffect, createContext, useContext } from 'react';
+import { useState, useEffect, useRef, createContext, useContext } from 'react';
 import type { User as AuthUserType } from '../types'; // Renamed to avoid conflict with Firebase User
 import { auth, db } from '../firebase'; // Import Firebase auth and db
 import {
@@ -9,6 +9,7 @@ import {
   signInWithEmailAndPassword,
   signInWithPopup,
   createUserWithEmailAndPassword,
+  sendEmailVerification,
   signOut,
   GoogleAuthProvider,
   type User as FirebaseUser // Firebase User type
@@ -17,7 +18,7 @@ import { doc, getDoc, runTransaction, serverTimestamp, Timestamp } from 'firebas
 
 interface AuthContextType {
   user: AuthUserType | null;
-  login: (email: string, pass: string) => Promise<boolean>;
+  login: (email: string, pass: string) => Promise<'success' | 'unverified' | 'failed'>;
   loginWithGoogle: () => Promise<boolean>;
   signup: (email: string, pass: string, name: string) => Promise<boolean>;
   logout: () => void;
@@ -27,32 +28,51 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
+type Role = AuthUserType['role'];
+
+async function serverRole(): Promise<Role> {
+  try {
+    const response = await fetch('/api/admin-session', { cache: 'no-store' });
+    if (response.ok) {
+      const data = await response.json();
+      if (data.role === 'admin' || data.role === 'superadmin') return data.role;
+    }
+  } catch (error) {
+    console.error('Could not check administrator session', error);
+  }
+  return 'user';
+}
+
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [user, setUser] = useState<AuthUserType | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const signupInProgress = useRef(false);
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (firebaseUser: FirebaseUser | null) => {
       setIsLoading(true);
       try {
         if (firebaseUser) {
-          // Get token result to check for custom claims (like admin role)
-          const tokenResult = await firebaseUser.getIdTokenResult(true); // Force refresh
-          const authRole = (tokenResult.claims.role as 'user' | 'admin') || 'user';
+          if (firebaseUser.providerData.some(provider => provider.providerId === 'password') && !firebaseUser.emailVerified) {
+            setUser(null);
+            if (!signupInProgress.current) await signOut(auth);
+            return;
+          }
+          const authRole = await serverRole();
 
           const userDocRef = doc(db, "users", firebaseUser.uid);
           const userDocSnap = await getDoc(userDocRef);
 
           if (userDocSnap.exists()) {
             const firestoreData = userDocSnap.data();
-            setUser({
+            setUser(previous => ({
               id: firebaseUser.uid,
               email: firebaseUser.email,
               name: firestoreData.name || firebaseUser.displayName || firebaseUser.email?.split('@')[0],
-              role: authRole, // Use role from Firebase Auth custom claims (takes precedence)
+              role: previous?.id === firebaseUser.uid && previous.role !== 'user' ? previous.role : authRole,
               createdAt: firestoreData.createdAt as Timestamp, // Cast, ensure it exists
               updatedAt: firestoreData.updatedAt as Timestamp | undefined,
-            });
+            }));
           } else {
             // User exists in Firebase Auth but not in Firestore 'users' collection.
             // Create their profile in Firestore.
@@ -66,14 +86,14 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
             await runTransaction(db, async transaction => {
               if (!(await transaction.get(userDocRef)).exists()) transaction.set(userDocRef, newUserProfile);
             });
-            setUser({
+            setUser(previous => ({
               id: firebaseUser.uid,
               email: firebaseUser.email,
               name: newUserProfile.name,
-              role: authRole,
+              role: previous?.id === firebaseUser.uid && previous.role !== 'user' ? previous.role : authRole,
               createdAt: Timestamp.now(), // Approximate client-side timestamp for immediate use
               updatedAt: Timestamp.now(), // Approximate
-            });
+            }));
           }
         } else {
           setUser(null);
@@ -89,22 +109,32 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     return () => unsubscribe();
   }, []);
 
-  const login = async (email: string, pass: string): Promise<boolean> => {
+  const login = async (email: string, pass: string): Promise<'success' | 'unverified' | 'failed'> => {
     setIsLoading(true);
     try {
       const { user: signedIn } = await signInWithEmailAndPassword(auth, email, pass);
+      await signedIn.reload();
+      if (!signedIn.emailVerified) {
+        await signOut(auth);
+        setIsLoading(false);
+        return 'unverified';
+      }
       const token = await signedIn.getIdTokenResult();
       const response = await fetch('/api/admin-session', {
         method: 'POST',
         headers: { Authorization: `Bearer ${token.token}` },
       });
       if (!response.ok) await fetch('/api/admin-session', { method: 'DELETE' });
+      else {
+        const { role } = await response.json();
+        setUser(previous => previous?.id === signedIn.uid ? { ...previous, role } : previous);
+      }
       // onAuthStateChanged will handle setting the user state from Firestore
-      return true; // No need to setIsLoading(false) here, onAuthStateChanged handles it
+      return 'success'; // onAuthStateChanged handles the user state
     } catch (error) {
       console.error("Login error:", error);
       setIsLoading(false); // Set loading false only on error
-      return false;
+      return 'failed';
     }
   };
 
@@ -118,6 +148,10 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         headers: { Authorization: `Bearer ${token.token}` },
       });
       if (!response.ok) await fetch('/api/admin-session', { method: 'DELETE' });
+      else {
+        const { role } = await response.json();
+        setUser(previous => previous?.id === signedIn.uid ? { ...previous, role } : previous);
+      }
       return true;
     } catch (error) {
       console.error('Google login error:', error);
@@ -128,6 +162,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
   const signup = async (email: string, pass: string, name: string): Promise<boolean> => {
     setIsLoading(true);
+    signupInProgress.current = true;
     try {
       const userCredential = await createUserWithEmailAndPassword(auth, email, pass);
       const firebaseUser = userCredential.user;
@@ -145,14 +180,17 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         if ((await transaction.get(userDoc)).exists()) transaction.update(userDoc, { name, updatedAt: now });
         else transaction.set(userDoc, userProfileData);
       });
-      setUser(previous => previous?.id === firebaseUser.uid ? { ...previous, name } : previous);
-
-      // onAuthStateChanged will set the user state.
-      return true; // No need to setIsLoading(false) here
+      await sendEmailVerification(firebaseUser);
+      await signOut(auth);
+      setIsLoading(false);
+      return true;
     } catch (error) {
       console.error("Signup error:", error);
       setIsLoading(false); // Set loading false only on error
       return false;
+    } finally {
+      signupInProgress.current = false;
+      if (auth.currentUser && !auth.currentUser.emailVerified) await signOut(auth);
     }
   };
 
@@ -178,8 +216,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         // Force refresh the token to get updated claims
         await auth.currentUser.getIdToken(true);
         // Trigger a re-evaluation by calling the auth state change handler manually
-        const tokenResult = await auth.currentUser.getIdTokenResult(true);
-        const authRole = (tokenResult.claims.role as 'user' | 'admin') || 'user';
+        const authRole = await serverRole();
 
         if (user) {
           setUser({

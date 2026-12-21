@@ -18,7 +18,7 @@ service cloud.firestore {
       allow update: if request.auth != null && request.auth.uid == userId &&
         request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'phone', 'address', 'preferences', 'updatedAt']);
       allow read: if request.auth != null && 
-        request.auth.token.role == 'admin';
+        request.auth.token.role == 'superadmin';
     }
     
     // Only trusted server code creates or updates orders.
@@ -29,9 +29,9 @@ service cloud.firestore {
         request.auth.token.role == 'admin';
     }
 
-    // Audit logs are written only by Firebase Admin SDK and readable by admins.
+    // Audit logs are written only by Firebase Admin SDK and readable by superadmins.
     match /auditLogs/{logId} {
-      allow read: if request.auth != null && request.auth.token.role in ['admin', 'superadmin'];
+      allow read: if request.auth != null && request.auth.token.role == 'superadmin';
       allow write: if false;
     }
   }
