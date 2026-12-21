@@ -1,7 +1,11 @@
 "use client";
 
 import { useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { auth, db } from '../../firebase';
+import { doc, getDoc } from 'firebase/firestore';
+import { deliverySchema, type DeliveryDetails } from '../../lib/checkout';
+import { site } from '../../lib/site';
+import Link from 'next/link';
 import { useAuth } from '../../context/AuthContext';
 import { useCart } from '../../context/CartContext';
 import { useToast } from '../../hooks/use-toast';
@@ -23,43 +27,10 @@ import {
   Phone
 } from 'lucide-react';
 
-declare global {
-  interface Window {
-    PaystackPop: {
-      setup: (config: {
-        key: string;
-        email: string;
-        amount: number;
-        currency: string;
-        firstname?: string;
-        lastname?: string;
-        phone?: string;
-        metadata?: Record<string, unknown>;
-        callback: (response: { reference: string }) => void;
-        onClose: () => void;
-      }) => {
-        openIframe: () => void;
-      };
-    };
-  }
-}
-
-interface DeliveryDetails {
-  fullName: string;
-  phone: string;
-  gpsAddress: string;
-  landmark: string;
-  area: string;
-  city: string;
-  region: string;
-  additionalDirections: string;
-}
-
 export function CheckoutForm() {
   const { user } = useAuth();
-  const { cartItems, getCartTotal, clearCart } = useCart();
+  const { cartItems, getCartTotal } = useCart();
   const { toast } = useToast();
-  const router = useRouter();
   
   const [isLoading, setIsLoading] = useState(false);
   const [deliveryDetails, setDeliveryDetails] = useState<DeliveryDetails>({
@@ -76,118 +47,62 @@ export function CheckoutForm() {
   const [hasProfileAddress, setHasProfileAddress] = useState(false);
 
   useEffect(() => {
-    // Load Paystack script
-    const script = document.createElement('script');
-    script.src = 'https://js.paystack.co/v1/inline.js';
-    script.async = true;
-    document.body.appendChild(script);
-
-    return () => {
-      if (document.body.contains(script)) {
-        document.body.removeChild(script);
-      }
-    };
-  }, []);
-
-  useEffect(() => {
-    const checkProfileAddress = async () => {
+    if (!user) return;
+    let active = true;
+    setEditingAddress(true);
+    setHasProfileAddress(false);
+    async function loadAddress() {
+      if (!user) return;
       try {
-        const savedAddress = localStorage.getItem(`delivery_${user?.email}`);
-        if (savedAddress) {
-          const parsed = JSON.parse(savedAddress);
-          setDeliveryDetails(prev => ({
-            ...prev,
-            ...parsed
-          }));
+        const profile = (await getDoc(doc(db, 'users', user.id))).data();
+        const legacy = localStorage.getItem(`delivery_${user.email}`);
+        const saved = profile?.address
+          ? { ...profile.address, fullName: profile.name, phone: profile.phone }
+          : legacy ? JSON.parse(legacy) : null;
+        const parsed = deliverySchema.safeParse(saved);
+        if (!active) return;
+        setDeliveryDetails(previous => ({ ...previous, fullName: user.name ?? '' }));
+        if (parsed.success) {
+          setDeliveryDetails(parsed.data);
           setHasProfileAddress(true);
-        } else {
-          setEditingAddress(true);
+          setEditingAddress(false);
         }
-      } catch (error) {
-        console.error('Error loading profile address:', error);
-        setEditingAddress(true);
+      } catch {
+        // Manual address entry remains available.
       }
-    };
-
-    if (user) {
-      checkProfileAddress();
     }
+    void loadAddress();
+    return () => { active = false; };
   }, [user]);
 
+  const needsDeliveryQuote = deliveryDetails.region !== site.onlineDeliveryRegion;
+
   const handlePayment = async () => {
-    if (!deliveryDetails.fullName || !deliveryDetails.phone || !deliveryDetails.city) {
-      toast({
-        title: "Missing Information",
-        description: "Please fill in all required delivery details.",
-        variant: "destructive",
-      });
+    const delivery = deliverySchema.safeParse(deliveryDetails);
+    if (!delivery.success || !cartItems.length || !auth.currentUser) {
+      toast({ title: 'Check your delivery details', description: 'Enter your name, a valid phone number, area and city.', variant: 'destructive' });
       return;
     }
-
-    if (!window.PaystackPop) {
-      toast({
-        title: "Payment Error",
-        description: "Payment system is not available. Please try again.",
-        variant: "destructive",
-      });
-      return;
-    }
-
     setIsLoading(true);
-
-    const totalAmount = (getCartTotal() + 15) * 100; // Paystack expects amount in kobo
-    
-    const handler = window.PaystackPop.setup({
-      key: process.env.NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY || 'pk_test_your_key_here',
-      email: user?.email || '',
-      amount: totalAmount,
-      currency: 'GHS',
-      firstname: deliveryDetails.fullName.split(' ')[0],
-      lastname: deliveryDetails.fullName.split(' ').slice(1).join(' '),
-      phone: deliveryDetails.phone,
-      metadata: {
-        custom_fields: [
-          {
-            display_name: "Cart Items",
-            variable_name: "cart_items",
-            value: JSON.stringify(cartItems.map(item => ({
-              id: item.id,
-              name: item.name,
-              quantity: item.quantity,
-              price: item.price
-            })))
-          },
-          {
-            display_name: "Delivery Address",
-            variable_name: "delivery_address",
-            value: JSON.stringify(deliveryDetails)
-          }
-        ]
-      },
-      callback: function(response: { reference: string }) {
-        console.log('Payment successful:', response);
-        
-        localStorage.setItem(`delivery_${user?.email}`, JSON.stringify(deliveryDetails));
-        clearCart();
-        
-        toast({
-          title: "Payment Successful!",
-          description: `Your order has been placed. Reference: ${response.reference}`,
-        });
-        
-        router.push(`/order-success?ref=${response.reference}`);
-        setIsLoading(false);
-      },
-      onClose: function() {
-        toast({
-          title: "Payment Cancelled",
-          description: "Your payment was cancelled. Your cart is still available.",
-        });
-        setIsLoading(false);
-      }
-    });
-
-    handler.openIframe();
+    try {
+      const items = cartItems.map(({ id, quantity, price }) => ({ id, quantity, price }));
+      const fingerprint = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(JSON.stringify({ items, delivery: delivery.data })));
+      const attemptKey = `checkout-attempt:${user?.id}:${Array.from(new Uint8Array(fingerprint), byte => byte.toString(16).padStart(2, '0')).join('')}`;
+      const attempt = sessionStorage.getItem(attemptKey) ?? `bm-${crypto.randomUUID().replaceAll('-', '')}`;
+      sessionStorage.setItem(attemptKey, attempt);
+      const response = await fetch('/api/checkout', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${await auth.currentUser.getIdToken()}` },
+        body: JSON.stringify({ attempt, delivery: delivery.data, items }),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error);
+      sessionStorage.setItem(`checkout:${attempt}`, JSON.stringify({ uid: user?.id, items, attemptKey }));
+      window.location.assign(result.url);
+    } catch (error) {
+      toast({ title: 'Payment could not start', description: error instanceof Error ? error.message : 'Please try again.', variant: 'destructive' });
+      setIsLoading(false);
+    }
   };
 
   return (
@@ -346,7 +261,7 @@ export function CheckoutForm() {
                     onClick={() => setEditingAddress(false)}
                     className="w-full text-black border-gray-300 hover:bg-gray-50"
                   >
-                    Use Saved Address
+                    Use This Address
                   </Button>
                 )}
               </div>
@@ -388,18 +303,18 @@ export function CheckoutForm() {
               </div>
               <div className="flex justify-between text-gray-600">
                 <span>Delivery</span>
-                <span>{formatPrice(15)}</span>
+                <span>{formatPrice(site.deliveryFee)}</span>
               </div>
               <Separator />
               <div className="flex justify-between text-lg font-bold text-black">
                 <span>Total</span>
-                <span>{formatPrice(getCartTotal() + 15)}</span>
+                <span>{formatPrice(getCartTotal() + site.deliveryFee)}</span>
               </div>
             </div>
             
             <Button
               onClick={handlePayment}
-              disabled={isLoading}
+              disabled={isLoading || needsDeliveryQuote}
               className="w-full bg-black hover:bg-gray-800 text-white mt-6"
             >
               {isLoading ? (
@@ -415,8 +330,11 @@ export function CheckoutForm() {
               )}
             </Button>
             
+            {needsDeliveryQuote && <p className="text-sm">Online delivery is available in Greater Accra. <Link href="/contact" className="underline">Request a delivery quote</Link> for another region.</p>}
+            <Link href="/orders" className="block text-center text-sm underline">Check an existing order</Link>
+            <Link href="/policies" className="block text-center text-sm underline">Delivery, returns and privacy</Link>
             <p className="text-xs text-gray-500 text-center">
-              Secure payment powered by Paystack
+              Payments are processed by Paystack.
             </p>
           </CardContent>
         </Card>

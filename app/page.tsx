@@ -20,6 +20,7 @@ import {
   Building2,
   Hospital,
   Warehouse,
+  Sun,
 } from 'lucide-react';
 import { getProducts } from './lib/server/products';
 import { ProductCard } from './components/products/ProductCard';
@@ -34,11 +35,20 @@ export const metadata: Metadata = {
 
 export const dynamic = 'force-dynamic';
 
-const HERO_IMAGE =
-  'https://images.unsplash.com/photo-1700318131252-ab19c871ab60?q=80&w=1480&auto=format&fit=crop';
+const HERO_IMAGE = '/hero-industrial.png';
+
+const categoryImages: Record<string, string> = {
+  Generators: 'https://images.unsplash.com/photo-1581092160607-ee22621dd758?q=80&w=1200&auto=format&fit=crop',
+  'Industrial Equipment': 'https://images.unsplash.com/photo-1504917595217-d4dc5ebe6122?q=80&w=900&auto=format&fit=crop',
+  'Construction Equipment': 'https://images.unsplash.com/photo-1504307651254-35680f356dfd?q=80&w=900&auto=format&fit=crop',
+  Pumps: 'https://images.unsplash.com/photo-1544724569-5f546fd6f2b5?q=80&w=900&auto=format&fit=crop',
+  'Power Tools': 'https://images.unsplash.com/photo-1504148455328-c376907d081c?q=80&w=900&auto=format&fit=crop',
+  Solar: 'https://images.unsplash.com/photo-1509391366360-2e959784a276?q=80&w=900&auto=format&fit=crop',
+};
 
 const categories = [
-  { name: 'Generators', blurb: '10 kVA – 1,000 kVA diesel & petrol sets', icon: Zap, span: 'md:col-span-2 md:row-span-2', featured: true },
+  { name: 'Solar', blurb: 'Panels, inverters & battery systems', icon: Sun },
+  { name: 'Generators', blurb: '10 kVA – 2,000 kVA diesel & petrol sets', icon: Zap, span: 'md:col-span-2 md:row-span-2', featured: true },
   { name: 'Industrial Equipment', blurb: 'Compressors, welders & plant', icon: Factory },
   { name: 'Construction Equipment', blurb: 'Breakers, mixers & compactors', icon: HardHat },
   { name: 'Pumps', blurb: 'Water, borehole & transfer pumps', icon: Droplets },
@@ -49,14 +59,23 @@ const powerRanges = [
   { range: '10 – 30 kVA', use: 'Homes, shops & small offices', icon: HomeIcon },
   { range: '40 – 150 kVA', use: 'Offices, hotels & filling stations', icon: Building2 },
   { range: '200 – 500 kVA', use: 'Factories, hospitals & schools', icon: Hospital },
-  { range: '600 – 1,000 kVA', use: 'Heavy industry & estates', icon: Warehouse },
+  { range: '600 – 2,000 kVA', use: 'Heavy industry & estates', icon: Warehouse },
 ];
 
 const reasons = [
   { icon: BadgeCheck, title: 'Genuine equipment', text: 'Brand-new and verified units from trusted manufacturers — no guesswork.' },
   { icon: Gauge, title: 'Expert sizing', text: 'Tell us your load. We recommend the right kVA so you don’t overpay or under-power.' },
-  { icon: Wrench, title: 'Workshop support', text: 'Servicing, repairs and parts from our workshop in Lashibi, Tema.' },
+  { icon: Wrench, title: 'Generator repairs', text: 'Expert generator repairs, servicing and parts from our workshop in Lashibi, Tema.' },
   { icon: Smartphone, title: 'Pay your way', text: 'Mobile Money or card, secured by Paystack. Pickup or delivery.' },
+];
+
+const loyalCustomers = [
+  'Sunu Insurance, Spintex', 'Amandi, Tema Industrial Area', 'Romco Ltd, Tema Industrial Area, Prampram',
+  'Endpoint Homeopathic Clinic, Accra and Kumasi', 'Crystal House, Tema Community 10', 'Equity Assurance, Cantonment',
+  'Tupperware, Spintex', 'Xpert Security, Spintex', 'KGM Industries, Spintex', 'Dynatech, Spintex',
+  'EAP Consult, Accra', 'The Redeemed Church of God, Achimota', 'Hotel Berlin, Spintex',
+  'Damasar Construction Ltd, Adjiringanor East Legon', 'Kwasi Nyantakyi, former GFA President',
+  'Nhyira Kwadwo Spot, Spintex', 'NASK Herbal Clinic',
 ];
 
 export default async function HomePage() {
@@ -70,18 +89,20 @@ export default async function HomePage() {
   return (
     <div>
       {/* ───────── Hero ───────── */}
-      <section className="border-b bg-secondary text-foreground">
+      <section className="relative overflow-hidden border-b bg-primary text-primary-foreground">
+        <Image src={HERO_IMAGE} alt="Industrial generator yard" fill priority sizes="100vw" className="object-cover" />
+        <div className="absolute inset-0 bg-gradient-to-r from-primary via-primary/90 to-primary/20" />
 
-        <div className="container grid items-center gap-8 py-12 md:py-16 lg:grid-cols-[1.1fr_1fr]">
+        <div className="container relative grid items-center gap-8 py-16 md:py-24 lg:grid-cols-[1.1fr_1fr]">
           <div className="animate-fade-up">
-            <span className="inline-flex items-center gap-2 rounded-md border bg-card px-3 py-1.5 text-sm font-medium text-muted-foreground">
+            <span className="inline-flex items-center gap-2 rounded-md border border-white/15 bg-white/10 px-3 py-1.5 text-sm font-medium text-white/80 backdrop-blur-sm">
               <MapPin className="h-3.5 w-3.5 text-brand" /> Spintex Road, Accra · Serving all of Ghana
             </span>
             <h1 className="mt-6 text-4xl font-bold leading-[1.05] sm:text-5xl xl:text-6xl">
               Reliable power,
               <br />
-              <span className="text-brand">
-                10 kVA to 1,000 kVA.
+              <span className="text-accent">
+                10 kVA to 2,000 kVA.
               </span>
             </h1>
             <p className="mt-6 max-w-xl text-lg leading-relaxed text-muted-foreground">
@@ -101,32 +122,32 @@ export default async function HomePage() {
               </Button>
             </div>
 
-            <dl className="mt-12 grid max-w-lg grid-cols-3 gap-3 sm:gap-6 border-t pt-8">
+            <dl className="mt-12 grid max-w-lg grid-cols-3 gap-3 border-t border-white/15 pt-8 sm:gap-6">
               {[
                 ['10–1,000', 'kVA range'],
                 ['MoMo', '& card payments'],
                 ['Workshop', 'after-sales care'],
               ].map(([v, l]) => (
                 <div key={l}>
-                  <dt className="font-display text-xl font-bold text-foreground">{v}</dt>
-                  <dd className="mt-1 text-sm text-muted-foreground">{l}</dd>
+                  <dt className="font-display text-xl font-bold text-white">{v}</dt>
+                  <dd className="mt-1 text-sm text-white/60">{l}</dd>
                 </div>
               ))}
             </dl>
           </div>
 
-          <div className="relative animate-fade-up [animation-delay:150ms]">
-            <div className="relative aspect-[5/4] overflow-hidden rounded-xl border bg-muted">
-              <Image src={HERO_IMAGE} alt="Industrial generator" fill priority sizes="(max-width: 1024px) 100vw, 45vw" className="object-cover" />
-              <div className="absolute bottom-5 left-5 right-5 flex items-center justify-between gap-3 rounded-lg bg-card p-4 shadow-sm">
+          <div className="relative hidden animate-fade-up [animation-delay:150ms] lg:block">
+            <div className="ml-auto max-w-sm rounded-2xl border border-white/15 bg-black/25 p-6 shadow-2xl backdrop-blur-md">
+              <div className="flex items-center justify-between gap-3 rounded-lg bg-white/10 p-4">
                 <div>
-                  <p className="text-xs text-muted-foreground">Need help choosing?</p>
-                  <p className="font-semibold">Talk to a power specialist</p>
+                  <p className="text-xs text-white/60">Need help choosing?</p>
+                  <p className="font-semibold text-white">Talk to a power specialist</p>
                 </div>
                 <a href={site.phoneHref} className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-accent text-accent-foreground transition hover:scale-105" aria-label="Call Boatmech">
                   <Phone className="h-5 w-5" />
                 </a>
               </div>
+              <p className="mt-5 text-sm leading-relaxed text-white/70">From standby power for your home to prime power for heavy industry, we help you buy with confidence.</p>
             </div>
           </div>
         </div>
@@ -140,21 +161,23 @@ export default async function HomePage() {
             <Link
               key={name}
               href={`/shop?category=${encodeURIComponent(name)}`}
-              className={`group relative flex flex-col justify-between overflow-hidden rounded-xl border p-6 transition-all hover:shadow-sm ${span ?? ''} ${
+              className={`group relative flex flex-col justify-between overflow-hidden rounded-xl border p-6 transition-all hover:-translate-y-1 hover:shadow-lg ${span ?? ''} ${
                 isFeatured ? 'bg-primary text-primary-foreground' : 'bg-card hover:border-foreground/10'
               }`}
             >
+              <Image src={categoryImages[name]} alt="" fill sizes="(max-width: 768px) 100vw, 33vw" className="object-cover transition duration-500 group-hover:scale-105" />
+              <span className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-black/5" />
               <span
                 className={`relative grid h-12 w-12 place-items-center rounded-2xl transition-transform group-hover:scale-110 ${
-                  isFeatured ? 'bg-accent text-accent-foreground' : 'bg-muted text-foreground'
+                  isFeatured ? 'bg-accent text-accent-foreground' : 'bg-white/90 text-foreground'
                 }`}
               >
                 <Icon className="h-6 w-6" />
               </span>
               <div className="relative flex items-end justify-between gap-4">
                 <div>
-                  <h3 className={`font-bold ${isFeatured ? 'text-3xl md:text-4xl' : 'text-lg'}`}>{name}</h3>
-                  <p className={`mt-1 text-sm ${isFeatured ? 'text-white/65' : 'text-muted-foreground'}`}>{blurb}</p>
+                  <h3 className={`font-bold text-white ${isFeatured ? 'text-3xl md:text-4xl' : 'text-lg'}`}>{name}</h3>
+                  <p className="mt-1 text-sm text-white/70">{blurb}</p>
                 </div>
                 <ArrowUpRight className="h-5 w-5 shrink-0 opacity-50 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:opacity-100" />
               </div>
@@ -222,7 +245,7 @@ export default async function HomePage() {
             <p className="text-sm font-semibold uppercase tracking-[0.2em] text-brand">Why Boatmech</p>
             <h2 className="mt-3 text-3xl font-bold md:text-4xl">Power equipment you can count on.</h2>
             <p className="mt-4 text-muted-foreground">
-              From a 10 kVA standby set for your home to a 1,000 kVA prime-power unit for a factory, we help you buy right and keep it running.
+              From a 10 kVA standby set for your home to a 2,000 kVA prime-power unit for a factory, we help you buy right and keep it running.
             </p>
             <Button asChild className="mt-8">
               <Link href="/about">
@@ -245,6 +268,22 @@ export default async function HomePage() {
       </section>
 
       {/* ───────── Showroom ───────── */}
+      <section className="bg-secondary/60 py-20">
+        <div className="container">
+          <SectionHeading eyebrow="Trusted by" title="Our loyal customers" subtitle="A few of the businesses and institutions that trust Boatmech for equipment sales and maintenance." />
+          <div className="mt-10 overflow-hidden rounded-2xl border bg-card">
+            <div className="flex w-max animate-[marquee_45s_linear_infinite] gap-4 p-6 hover:[animation-play-state:paused]">
+              {[...loyalCustomers, ...loyalCustomers].map((customer, index) => (
+                <div key={`${customer}-${index}`} className="flex min-w-[220px] items-center rounded-xl border bg-background px-5 py-4 text-sm font-medium shadow-sm">
+                  <span className="mr-3 h-2 w-2 shrink-0 rounded-full bg-accent" />
+                  {customer}
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
       <section className="container pb-24">
         <div className="relative overflow-hidden rounded-xl bg-accent p-8 text-accent-foreground md:p-12">
           <div className="relative grid items-center gap-8 md:grid-cols-[1.4fr_1fr]">

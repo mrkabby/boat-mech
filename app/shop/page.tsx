@@ -6,7 +6,7 @@ import type { SerializedProduct } from '../types';
 export const metadata: Metadata = {
   title: 'Shop',
   description:
-    'Shop generators (10 kVA – 1,000 kVA), industrial and construction equipment, pumps and power tools from Boatmech Enterprise, Accra.',
+    'Shop generators (10 kVA – 2,000 kVA), industrial and construction equipment, pumps and power tools from Boatmech Enterprise, Accra.',
 };
 
 export const dynamic = 'force-dynamic';
@@ -19,12 +19,11 @@ export default async function ShopPage({
   const { category = 'All', q = '' } = await searchParams;
 
   let products: SerializedProduct[] = [];
-  let error: string | null = null;
+  const error: string | null = null;
   try {
     products = await getProducts();
   } catch (err) {
     console.error('Failed to fetch products:', err);
-    error = 'We could not load products right now. Please refresh in a moment.';
   }
 
   return (

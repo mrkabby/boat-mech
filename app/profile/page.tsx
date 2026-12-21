@@ -16,6 +16,9 @@ import { Loader2, UserCircle2, MapPin, Mail, Building, Save, LayoutDashboard, Lo
 import Link from 'next/link';
 import { useToast } from '../hooks/use-toast';
 
+import { db } from '../firebase';
+import { doc, getDoc, serverTimestamp, updateDoc } from 'firebase/firestore';
+
 interface UserProfile {
   fullName: string;
   phone: string;
@@ -67,20 +70,35 @@ export default function UserProfilePage() {
   }, [user, isLoading, router]);
 
   useEffect(() => {
-    if (user) {
-      setProfile(prev => ({
-        ...prev,
-        fullName: user.name || '',
+    if (!user) return;
+    let active = true;
+    getDoc(doc(db, 'users', user.id)).then(snapshot => {
+      if (!active) return;
+      const data = snapshot.data();
+      setProfile(previous => ({
+        fullName: data?.name ?? user.name ?? '',
+        phone: data?.phone ?? '',
+        address: { ...previous.address, ...data?.address },
+        preferences: { ...previous.preferences, ...data?.preferences },
       }));
-    }
-  }, [user]);
+    }).catch(() => {
+      if (active) toast({ title: 'Could not load your saved profile', variant: 'destructive' });
+    });
+    return () => { active = false; };
+  }, [user, toast]);
 
   const handleSaveProfile = async () => {
     setIsSaving(true);
     try {
-      // Here you would typically save to your backend
-      // For now, we'll just simulate a save
-      await new Promise(resolve => setTimeout(resolve, 1000));
+      if (!user) return;
+      if (!profile.fullName.trim()) throw new Error('Enter your full name.');
+      await updateDoc(doc(db, 'users', user.id), {
+        name: profile.fullName.trim(),
+        phone: profile.phone.trim(),
+        address: profile.address,
+        preferences: profile.preferences,
+        updatedAt: serverTimestamp(),
+      });
       
       toast({
         title: "Profile Updated",
@@ -141,6 +159,7 @@ export default function UserProfilePage() {
       </Card>
 
       {/* Profile Content */}
+      <Link href="/orders" className="mb-4 inline-block font-semibold underline">View your orders</Link>
       <Tabs defaultValue="personal" className="space-y-4">
         <TabsList className="flex w-full h-auto p-1 bg-gray-100 rounded-lg overflow-x-auto">
           <TabsTrigger 

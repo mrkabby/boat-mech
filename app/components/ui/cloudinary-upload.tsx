@@ -1,33 +1,35 @@
 "use client";
 
-import { useState, useRef } from 'react';
-import { Upload, X, Loader2, Image as ImageIcon } from 'lucide-react';
+import { useEffect, useState, useRef } from 'react';
+import { Upload, X, Image as ImageIcon } from 'lucide-react';
 import { Button } from './button';
 import { cn } from '../../lib/utils';
 import Image from 'next/image';
 
 interface CloudinaryUploadProps {
   value?: string;
-  onChange?: (url: string, publicId?: string) => void;
+  onPendingFileChange?: (file: File | null) => void;
   onRemove?: () => void;
   disabled?: boolean;
-  folder?: string;
   className?: string;
 }
 
 export function CloudinaryUpload({
   value,
-  onChange,
+  onPendingFileChange,
   onRemove,
   disabled,
-  folder = 'products',
   className
 }: CloudinaryUploadProps) {
-  const [isUploading, setIsUploading] = useState(false);
   const [dragActive, setDragActive] = useState(false);
+  const [localPreview, setLocalPreview] = useState<string>();
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const handleFileUpload = async (file: File) => {
+  useEffect(() => () => {
+    if (localPreview) URL.revokeObjectURL(localPreview);
+  }, [localPreview]);
+
+  const stageFile = (file: File) => {
     if (!file) return;
 
     // Check file type
@@ -42,54 +44,15 @@ export function CloudinaryUpload({
       return;
     }
 
-    setIsUploading(true);
-
-    try {
-      const formData = new FormData();
-      formData.append('file', file);
-      formData.append('folder', folder);
-
-      const response = await fetch('/api/upload', {
-        method: 'POST',
-        body: formData,
-      });
-
-      if (!response.ok) {
-        throw new Error('Upload failed');
-      }
-
-      const result = await response.json();
-
-      if (result.success) {
-        onChange?.(result.url, result.public_id);
-      } else {
-        throw new Error(result.error || 'Upload failed');
-      }
-    } catch (error) {
-      console.error('Upload error:', error);
-      alert('Failed to upload image. Please try again.');
-    } finally {
-      setIsUploading(false);
-    }
+    if (localPreview) URL.revokeObjectURL(localPreview);
+    setLocalPreview(URL.createObjectURL(file));
+    onPendingFileChange?.(file);
   };
 
-  const handleRemove = async () => {
-    if (value && value.includes('cloudinary.com')) {
-      try {
-        // Extract public_id from URL
-        const urlParts = value.split('/');
-        const publicIdWithExtension = urlParts[urlParts.length - 1];
-        const publicId = publicIdWithExtension.split('.')[0];
-        const folder = urlParts[urlParts.length - 2];
-        const fullPublicId = `boat-mech/${folder}/${publicId}`;
-
-        await fetch(`/api/upload?public_id=${encodeURIComponent(fullPublicId)}`, {
-          method: 'DELETE',
-        });
-      } catch (error) {
-        console.error('Error removing image:', error);
-      }
-    }
+  const handleRemove = () => {
+    if (localPreview) URL.revokeObjectURL(localPreview);
+    setLocalPreview(undefined);
+    onPendingFileChange?.(null);
     onRemove?.();
   };
 
@@ -109,22 +72,22 @@ export function CloudinaryUpload({
     setDragActive(false);
 
     if (e.dataTransfer.files && e.dataTransfer.files[0]) {
-      handleFileUpload(e.dataTransfer.files[0]);
+      stageFile(e.dataTransfer.files[0]);
     }
   };
 
   const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
-      handleFileUpload(e.target.files[0]);
+      stageFile(e.target.files[0]);
     }
   };
 
-  if (value) {
+  if (value || localPreview) {
     return (
       <div className={cn("relative group", className)}>
         <div className="relative aspect-video w-full overflow-hidden rounded-lg border-2 border-dashed border-gray-300">
           <Image
-            src={value}
+            src={localPreview || value || '/product-fallback.svg'}
             alt="Uploaded image"
             fill
             className="object-cover"
@@ -142,6 +105,11 @@ export function CloudinaryUpload({
             </Button>
           </div>
         </div>
+        {localPreview && <p className="mt-2 text-xs text-muted-foreground">Image staged locally. It will upload when you save.</p>}
+        <label className="mt-2 inline-flex cursor-pointer items-center gap-2 text-sm font-medium text-brand hover:underline">
+          <Upload className="h-4 w-4" /> Choose another image
+          <input type="file" className="hidden" accept="image/*" onChange={handleFileSelect} disabled={disabled} />
+        </label>
       </div>
     );
   }
@@ -169,30 +137,15 @@ export function CloudinaryUpload({
           disabled={disabled}
         />
 
-        {isUploading ? (
-          <div className="flex flex-col items-center">
-            <Loader2 className="h-12 w-12 animate-spin text-blue-500 mb-4" />
-            <p className="text-sm text-gray-600">Uploading image...</p>
+        <div className="flex flex-col items-center">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-gray-100">
+            {dragActive ? <Upload className="h-6 w-6 text-blue-500" /> : <ImageIcon className="h-6 w-6 text-gray-400" />}
           </div>
-        ) : (
-          <div className="flex flex-col items-center">
-            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-gray-100">
-              {dragActive ? (
-                <Upload className="h-6 w-6 text-blue-500" />
-              ) : (
-                <ImageIcon className="h-6 w-6 text-gray-400" />
-              )}
-            </div>
-            <div className="mt-4">
-              <p className="text-sm font-medium text-gray-900">
-                {dragActive ? 'Drop the image here' : 'Upload an image'}
-              </p>
-              <p className="text-xs text-gray-500 mt-1">
-                PNG, JPG, GIF up to 5MB
-              </p>
-            </div>
+          <div className="mt-4">
+            <p className="text-sm font-medium text-gray-900">{dragActive ? 'Drop the image here' : 'Select an image'}</p>
+            <p className="mt-1 text-xs text-gray-500">PNG, JPG, GIF up to 5MB · saved only when you submit</p>
           </div>
-        )}
+        </div>
       </div>
     </div>
   );

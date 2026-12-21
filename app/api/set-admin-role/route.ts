@@ -1,7 +1,9 @@
+import { requireSuperAdmin } from '../../lib/server/auth';
 import { NextRequest, NextResponse } from 'next/server';
 import { adminAuth } from '../../lib/firebaseAdmin';
 
 export async function POST(req: NextRequest) {
+  try { await requireSuperAdmin(); } catch { return NextResponse.json({ error: 'Super administrator access required' }, { status: 403 }); }
   try {
     const authHeader = req.headers.get('Authorization');
     const token = authHeader?.split('Bearer ')[1];

@@ -4,7 +4,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useState } from 'react';
-import { Home, PlusSquare, LayoutDashboard, Users, DollarSign, Package, Menu } from 'lucide-react';
+import { Home, PlusSquare, LayoutDashboard, Users, DollarSign, Package, Menu, ScrollText } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import { Button } from '../../components/ui/button';
 import { Logo } from '../../components/Logo';
@@ -17,6 +17,7 @@ const adminNavItems = [
   { href: '/admin/products', label: 'Manage Products', icon: Package }, // Changed icon
   { href: '/admin/orders', label: 'View Orders', icon: DollarSign },
   { href: '/admin/users', label: 'Manage Users', icon: Users },
+  { href: '/admin/audit', label: 'Audit Log', icon: ScrollText },
 ];
 
 export function AdminSidebar() {

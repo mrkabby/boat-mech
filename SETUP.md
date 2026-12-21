@@ -31,8 +31,19 @@ cp .env.local.example .env.local
 ### Step 5: Deploy Firestore Rules
 1. Install Firebase CLI: `npm install -g firebase-tools`
 2. Login: `firebase login`
-3. Initialize: `firebase init firestore`
-4. Deploy rules: `firebase deploy --only firestore:rules`
+3. Deploy the repository rules to the intended project: `firebase deploy --only firestore:rules --project <project-id>`
+
+Deploy the rules and the corresponding application version together before enabling payments.
+
+## Staging checkout and launch
+
+1. Use a staging Firebase project and a Paystack **test** secret. Set server-only `PAYSTACK_SECRET_KEY` and `CHECKOUT_ORIGIN` (the staging site's HTTPS origin). The legacy public Paystack key is not used. Leave `PAYSTACK_ENABLE_LIVE` unset in staging.
+2. Point the Paystack test webhook at `https://<staging-host>/api/paystack/webhook`. The application verifies signed `charge.success` events and independently checks the transaction with Paystack.
+3. Set the initial admin claim using the existing admin script and sign in again to establish a server session. Add a fixed-price in-stock item and a quote-only item. Check real catalog pricing and stock before production; mark freight or installation items quote-only in product admin.
+4. Confirm the published Greater Accra delivery rate, pickup process, returns, warranty, and privacy wording with Boatmech. Other destinations and special equipment go through the enquiry flow.
+5. Run the staging checkout checks in [TESTING_PLAN.md](./TESTING_PLAN.md). Do not enable live checkout until the team has confirmed a test purchase, webhook, fulfillment, and refund. Production additionally needs the approved live secret and explicit `PAYSTACK_ENABLE_LIVE=true` on the production deployment.
+
+In order admin, a paid order with insufficient stock is held for review. Replenish and move it to Processing to allocate the stock, or process a full refund in Paystack and verify its refund reference in the order details. A refund never puts stock back automatically: adjust inventory only after verifying that items are available to sell.
 
 ## Required Environment Variables
 

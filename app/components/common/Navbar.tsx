@@ -164,7 +164,7 @@ export function Navbar() {
                         <UserIcon className="mr-2 h-4 w-4" /> Profile & orders
                       </Link>
                     </DropdownMenuItem>
-                    {user.role === 'admin' && (
+                    {(user.role === 'admin' || user.role === 'superadmin') && (
                       <DropdownMenuItem asChild className="cursor-pointer rounded-lg">
                         <Link href="/admin">
                           <LayoutDashboard className="mr-2 h-4 w-4" /> Admin dashboard
@@ -222,7 +222,7 @@ export function Navbar() {
                     <Link href="/profile" className="flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm font-medium hover:bg-muted">
                       <UserIcon className="h-4 w-4" /> Profile & orders
                     </Link>
-                    {user.role === 'admin' && (
+                    {(user.role === 'admin' || user.role === 'superadmin') && (
                       <Link href="/admin" className="flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm font-medium hover:bg-muted">
                         <LayoutDashboard className="h-4 w-4" /> Admin dashboard
                       </Link>

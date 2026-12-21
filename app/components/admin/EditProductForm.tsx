@@ -12,16 +12,18 @@ import { Textarea } from '../ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '../ui/form';
 import { useToast } from '../../hooks/use-toast';
-import { Loader2, Upload, X } from 'lucide-react';
-import { Card, CardContent } from '../ui/card';
-import Image from 'next/image';
+import { Loader2 } from 'lucide-react';
+import { CloudinaryUpload } from '../ui/cloudinary-upload';
+import { uploadProductImage } from '../../lib/cloudinaryUploadClient';
+import { productCategories } from '../../lib/constants/products';
 
 const productSchema = z.object({
   name: z.string().min(1, 'Product name is required'),
   description: z.string().min(10, 'Description must be at least 10 characters'),
   price: z.number().min(0, 'Price must be positive'),
-  stock: z.number().min(0, 'Stock must be non-negative'),
+  stock: z.number().int().min(0, 'Stock must be non-negative'),
   category: z.string().min(1, 'Category is required'),
+  quoteOnly: z.boolean().optional(),
   sku: z.string().optional(),
 });
 
@@ -35,7 +37,7 @@ export function EditProductForm({ productId }: EditProductFormProps) {
   const [isLoading, setIsLoading] = useState(false);
   const [isLoadingProduct, setIsLoadingProduct] = useState(true);
   const [imageUrl, setImageUrl] = useState<string>('');
-  const [uploading, setUploading] = useState(false);
+  const [pendingImage, setPendingImage] = useState<File | null>(null);
   const { toast } = useToast();
   const router = useRouter();
 
@@ -66,6 +68,7 @@ export function EditProductForm({ productId }: EditProductFormProps) {
           description: product.description || '',
           price: product.price || 0,
           stock: product.stock || 0,
+          quoteOnly: product.quoteOnly === true,
           category: product.category || '',
           sku: product.sku || '',
         });
@@ -86,70 +89,22 @@ export function EditProductForm({ productId }: EditProductFormProps) {
     loadProduct();
   }, [productId, form, toast]);
 
-  const handleImageUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (!file) return;
-
-    // Validate file type
-    if (!file.type.startsWith('image/')) {
-      toast({
-        title: 'Invalid file type',
-        description: 'Please select an image file.',
-        variant: 'destructive',
-      });
-      return;
-    }
-
-    // Validate file size (5MB limit)
-    if (file.size > 5 * 1024 * 1024) {
-      toast({
-        title: 'File too large',
-        description: 'Please select an image smaller than 5MB.',
-        variant: 'destructive',
-      });
-      return;
-    }
-
-    setUploading(true);
-    const formData = new FormData();
-    formData.append('file', file);
-
-    try {
-      const response = await fetch('/api/upload', {
-        method: 'POST',
-        body: formData,
-      });
-
-      if (!response.ok) {
-        throw new Error('Upload failed');
-      }
-
-      const data = await response.json();
-      setImageUrl(data.url);
-      
-      toast({
-        title: 'Image uploaded',
-        description: 'Product image has been uploaded successfully.',
-      });
-    } catch (error) {
-      console.error('Upload error:', error);
-      toast({
-        title: 'Upload failed',
-        description: 'Failed to upload image. Please try again.',
-        variant: 'destructive',
-      });
-    } finally {
-      setUploading(false);
-    }
-  };
-
   const onSubmit = async (data: ProductFormData) => {
     setIsLoading(true);
     try {
+      let savedImageUrl = imageUrl;
+      let cloudinaryPublicId: string | undefined;
+      if (pendingImage) {
+        const uploaded = await uploadProductImage(pendingImage);
+        savedImageUrl = uploaded.url;
+        cloudinaryPublicId = uploaded.publicId;
+      }
+
       const productData = {
         ...data,
-        imageUrl,
-        updatedAt: new Date().toISOString(),
+        imageUrl: savedImageUrl,
+        ...(cloudinaryPublicId ? { cloudinaryPublicId } : {}),
+        originalStock: form.formState.defaultValues?.stock,
       };
 
       const response = await fetch(`/api/products/${productId}`, {
@@ -161,7 +116,7 @@ export function EditProductForm({ productId }: EditProductFormProps) {
       });
 
       if (!response.ok) {
-        throw new Error('Failed to update product');
+        throw new Error((await response.json()).error ?? 'Failed to update product');
       }
 
       toast({
@@ -174,7 +129,7 @@ export function EditProductForm({ productId }: EditProductFormProps) {
       console.error('Error updating product:', error);
       toast({
         title: 'Error',
-        description: 'Failed to update product. Please try again.',
+        description: error instanceof Error ? error.message : 'Failed to update product.',
         variant: 'destructive',
       });
     } finally {
@@ -194,50 +149,15 @@ export function EditProductForm({ productId }: EditProductFormProps) {
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-        {/* Image Upload */}
+        {/* Image selection is staged locally and uploaded only on Update. */}
         <div className="space-y-4">
           <Label>Product Image</Label>
-          {imageUrl ? (
-            <Card className="relative w-48 h-48">
-              <CardContent className="p-0">
-                <Image
-                  src={imageUrl}
-                  alt="Product preview"
-                  fill
-                  className="object-cover rounded-lg"
-                />
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  className="absolute top-2 right-2 h-8 w-8 p-0"
-                  onClick={() => setImageUrl('')}
-                >
-                  <X className="h-4 w-4" />
-                </Button>
-              </CardContent>
-            </Card>
-          ) : (
-            <div className="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center">
-              <Upload className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-              <div className="space-y-2">
-                <p className="text-sm text-gray-600">Click to upload product image</p>
-                <p className="text-xs text-gray-500">PNG, JPG up to 5MB</p>
-              </div>
-              <Input
-                type="file"
-                accept="image/*"
-                onChange={handleImageUpload}
-                disabled={uploading}
-                className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
-              />
-              {uploading && (
-                <div className="absolute inset-0 flex items-center justify-center bg-white bg-opacity-75">
-                  <Loader2 className="h-6 w-6 animate-spin" />
-                </div>
-              )}
-            </div>
-          )}
+          <CloudinaryUpload
+            value={imageUrl}
+            onPendingFileChange={setPendingImage}
+            onRemove={() => setImageUrl('')}
+            disabled={isLoading}
+          />
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -310,6 +230,18 @@ export function EditProductForm({ productId }: EditProductFormProps) {
 
           <FormField
             control={form.control}
+            name="quoteOnly"
+            render={({ field }) => (
+              <FormItem className="flex items-center gap-2 space-y-0">
+                <FormControl>
+                  <input type="checkbox" checked={field.value ?? false} onChange={event => field.onChange(event.target.checked)} />
+                </FormControl>
+                <FormLabel>WhatsApp quote only (no online checkout)</FormLabel>
+              </FormItem>
+            )}
+          />
+          <FormField
+            control={form.control}
             name="category"
             render={({ field }) => (
               <FormItem>
@@ -321,14 +253,9 @@ export function EditProductForm({ productId }: EditProductFormProps) {
                     </SelectTrigger>
                   </FormControl>
                   <SelectContent>
-                    <SelectItem value="Hand Tools">Hand Tools</SelectItem>
-                    <SelectItem value="Power Tools">Power Tools</SelectItem>
-                    <SelectItem value="Hardware">Hardware</SelectItem>
-                    <SelectItem value="Safety Equipment">Safety Equipment</SelectItem>
-                    <SelectItem value="Measuring Tools">Measuring Tools</SelectItem>
-                    <SelectItem value="Electrical">Electrical</SelectItem>
-                    <SelectItem value="Plumbing">Plumbing</SelectItem>
-                    <SelectItem value="Other">Other</SelectItem>
+                    {productCategories.map(category => (
+                      <SelectItem key={category} value={category}>{category}</SelectItem>
+                    ))}
                   </SelectContent>
                 </Select>
                 <FormMessage />

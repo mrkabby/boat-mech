@@ -1,3 +1,4 @@
+import { requireAdminPage } from '../../lib/server/auth';
 
 import type { Metadata } from 'next';
 import { getUsers } from '../../lib/server/users';
@@ -9,7 +10,11 @@ export const metadata: Metadata = {
   description: 'View and manage user accounts and roles.',
 };
 
+// User records come from Firebase Admin and must be loaded at request time.
+export const dynamic = 'force-dynamic';
+
 export default async function ManageUsersPage() {
+  await requireAdminPage();
   const users = await getUsers();
 
   return (

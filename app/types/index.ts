@@ -11,6 +11,7 @@ export interface BaseProduct {
   cloudinaryPublicId?: string; // Cloudinary public ID for the image
   imageHint: string;
   stock: number;
+  quoteOnly?: boolean;
   rating?: number;
   reviews?: number;
 }
@@ -34,7 +35,7 @@ export interface User {
   id: string; // Firebase UID
   email: string | null; // Firebase email can be null
   name?: string;
-  role: 'user' | 'admin';
+  role: 'user' | 'admin' | 'superadmin';
   createdAt: Timestamp; // Changed to non-optional
   updatedAt?: Timestamp; // Optional for now
 }
@@ -74,6 +75,7 @@ export interface Order {
   updatedAt: Timestamp;
   trackingNumber?: string;
   notes?: string;
+  fulfillmentIssue?: boolean;
 }
 
 export interface SerializedOrder extends Omit<Order, 'createdAt' | 'updatedAt'> {

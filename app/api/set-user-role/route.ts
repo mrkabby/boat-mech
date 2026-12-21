@@ -1,3 +1,4 @@
+import { requireSuperAdmin } from '../../lib/server/auth';
 
 // src/app/api/set-user-role/route.ts
 import { adminAuth, adminDb } from '../../lib/firebaseAdmin';
@@ -11,6 +12,7 @@ interface RequestBody {
 }
 
 export async function POST(req: NextRequest) {
+  try { await requireSuperAdmin(); } catch { return NextResponse.json({ error: 'Super administrator access required' }, { status: 403 }); }
   try {
     const body: RequestBody = await req.json();
     const { uid, role } = body;
