@@ -38,12 +38,15 @@ export function ProductCard({ product }: ProductCardProps) {
     <div className="group relative flex h-full flex-col overflow-hidden rounded-2xl border bg-card transition-all duration-300 hover:-translate-y-1 hover:border-foreground/10 hover:shadow-[0_20px_40px_-20px_rgb(15_23_42/0.25)]">
       <Link href={`/products/${product.id}`} className="relative block aspect-[4/3] overflow-hidden bg-muted">
         <Image
-            src={product.imageUrl || categoryFallbacks[product.category] || categoryFallbacks.Generators}
+            src={product.imageUrl || categoryFallbacks[product.category] || '/product-fallback.svg'}
             alt={product.name}
             fill
             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
             className={product.imageUrl ? 'object-contain bg-white p-6 transition-transform duration-500 group-hover:scale-105' : 'object-cover transition-transform duration-500 group-hover:scale-105'}
             data-ai-hint={product.imageHint}
+            onError={(event) => {
+              event.currentTarget.src = '/product-fallback.svg';
+            }}
           />
         <span className="absolute left-3 top-3 rounded-full bg-card/90 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground shadow-sm backdrop-blur">
           {product.category}

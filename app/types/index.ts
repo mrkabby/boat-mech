@@ -35,7 +35,7 @@ export interface User {
   id: string; // Firebase UID
   email: string | null; // Firebase email can be null
   name?: string;
-  role: 'user' | 'admin';
+  role: 'user' | 'admin' | 'superadmin';
   createdAt: Timestamp; // Changed to non-optional
   updatedAt?: Timestamp; // Optional for now
 }

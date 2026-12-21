@@ -20,6 +20,7 @@ import {
   Building2,
   Hospital,
   Warehouse,
+  Sun,
 } from 'lucide-react';
 import { getProducts } from './lib/server/products';
 import { ProductCard } from './components/products/ProductCard';
@@ -42,9 +43,11 @@ const categoryImages: Record<string, string> = {
   'Construction Equipment': 'https://images.unsplash.com/photo-1504307651254-35680f356dfd?q=80&w=900&auto=format&fit=crop',
   Pumps: 'https://images.unsplash.com/photo-1544724569-5f546fd6f2b5?q=80&w=900&auto=format&fit=crop',
   'Power Tools': 'https://images.unsplash.com/photo-1504148455328-c376907d081c?q=80&w=900&auto=format&fit=crop',
+  Solar: 'https://images.unsplash.com/photo-1509391366360-2e959784a276?q=80&w=900&auto=format&fit=crop',
 };
 
 const categories = [
+  { name: 'Solar', blurb: 'Panels, inverters & battery systems', icon: Sun },
   { name: 'Generators', blurb: '10 kVA – 2,000 kVA diesel & petrol sets', icon: Zap, span: 'md:col-span-2 md:row-span-2', featured: true },
   { name: 'Industrial Equipment', blurb: 'Compressors, welders & plant', icon: Factory },
   { name: 'Construction Equipment', blurb: 'Breakers, mixers & compactors', icon: HardHat },
@@ -62,7 +65,7 @@ const powerRanges = [
 const reasons = [
   { icon: BadgeCheck, title: 'Genuine equipment', text: 'Brand-new and verified units from trusted manufacturers — no guesswork.' },
   { icon: Gauge, title: 'Expert sizing', text: 'Tell us your load. We recommend the right kVA so you don’t overpay or under-power.' },
-  { icon: Wrench, title: 'Workshop support', text: 'Servicing, repairs and parts from our workshop in Lashibi, Tema.' },
+  { icon: Wrench, title: 'Generator repairs', text: 'Expert generator repairs, servicing and parts from our workshop in Lashibi, Tema.' },
   { icon: Smartphone, title: 'Pay your way', text: 'Mobile Money or card, secured by Paystack. Pickup or delivery.' },
 ];
 

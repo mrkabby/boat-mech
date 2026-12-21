@@ -159,11 +159,12 @@ export function AdminProductList() {
                     fill
                     className="object-cover"
                     sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                    onError={(event) => {
+                      event.currentTarget.src = '/product-fallback.svg';
+                    }}
                   />
                 ) : (
-                  <div className="flex items-center justify-center h-full">
-                    <Package className="h-12 w-12 text-gray-400" />
-                  </div>
+                  <Image src="/product-fallback.svg" alt="No product image" fill className="object-cover" />
                 )}
               </div>
 

@@ -21,7 +21,7 @@ export default function AdminStatusChecker() {
       <CardContent className="space-y-4">
         <div className="flex items-center gap-4">
           <span>Current Role:</span>
-          <Badge variant={user?.role === 'admin' ? 'default' : 'secondary'}>
+          <Badge variant={user?.role === 'admin' || user?.role === 'superadmin' ? 'default' : 'secondary'}>
             {user?.role || 'not logged in'}
           </Badge>
         </div>
@@ -46,7 +46,7 @@ export default function AdminStatusChecker() {
           {isLoading ? 'Refreshing...' : 'Refresh Admin Status'}
         </Button>
 
-        {user?.role === 'admin' && (
+        {(user?.role === 'admin' || user?.role === 'superadmin') && (
           <div className="bg-green-50 border border-green-200 rounded p-3">
             <p className="text-green-800 text-sm">
               ✅ You have admin access! You can create and manage products.
