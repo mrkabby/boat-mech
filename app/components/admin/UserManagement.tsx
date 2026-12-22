@@ -121,12 +121,12 @@ export default function UserManagement({ initialUsers, onUpdateRole, onToggleSta
                     
                     <TableCell>
                       <div className="flex items-center gap-2">
-                        {user.role === 'admin' ? (
+                        {user.role !== 'user' ? (
                           <ShieldCheck className="h-4 w-4 text-green-600" />
                         ) : (
                           <Shield className="h-4 w-4 text-gray-400" />
                         )}
-                        <Badge variant={user.role === 'admin' ? 'default' : 'secondary'}>
+                        <Badge variant={user.role !== 'user' ? 'default' : 'secondary'}>
                           {user.role}
                         </Badge>
                       </div>
@@ -161,7 +161,7 @@ export default function UserManagement({ initialUsers, onUpdateRole, onToggleSta
                     
                     <TableCell>
                       <div className="flex items-center gap-2">
-                        <Select
+                        {user.role === 'superadmin' ? <span>Super admin</span> : <Select
                           value={user.role}
                           onValueChange={(value: 'user' | 'admin') => 
                             startTransition(() => handleRoleUpdate(user.uid, value))
@@ -175,7 +175,7 @@ export default function UserManagement({ initialUsers, onUpdateRole, onToggleSta
                             <SelectItem value="user">User</SelectItem>
                             <SelectItem value="admin">Admin</SelectItem>
                           </SelectContent>
-                        </Select>
+                        </Select>}
 
                         <AlertDialog>
                           <AlertDialogTrigger asChild>

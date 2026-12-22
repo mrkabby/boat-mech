@@ -1,3 +1,4 @@
+import { isSuperAdmin } from './auth';
 import { adminAuth, adminDb } from '../firebaseAdmin';
 import * as admin from 'firebase-admin';
 import { writeAuditLog } from './audit';
@@ -6,7 +7,7 @@ export interface UserRecord {
   uid: string;
   email: string | undefined;
   displayName: string | undefined;
-  role: 'user' | 'admin';
+  role: 'user' | 'admin' | 'superadmin';
   emailVerified: boolean;
   disabled: boolean;
   creationTime: string;
@@ -19,10 +20,8 @@ export async function getUsers(): Promise<UserRecord[]> {
     const users: UserRecord[] = [];
 
     for (const userRecord of listUsersResult.users) {
-      // Get custom claims to check role
-      const customClaims = userRecord.customClaims || {};
-      const isConfiguredSuperAdmin = userRecord.email?.trim().toLowerCase() === process.env.SUPER_ADMIN_EMAIL?.trim().toLowerCase();
-      const role: 'user' | 'admin' = isConfiguredSuperAdmin ? 'admin' : ((customClaims.role as 'user' | 'admin') || 'user');
+      const role = isSuperAdmin(userRecord) ? 'superadmin'
+        : userRecord.customClaims?.role === 'admin' ? 'admin' : 'user';
 
       users.push({
         uid: userRecord.uid,
@@ -47,7 +46,7 @@ export async function updateUserRole(uid: string, role: 'user' | 'admin', actor:
   try {
     if (role !== 'user' && role !== 'admin') throw new Error('Invalid role');
     const user = await adminAuth.getUser(uid);
-    // Set custom claims
+    if (isSuperAdmin(user)) throw new Error('Super administrator roles cannot be changed here');
     await adminAuth.setCustomUserClaims(uid, { ...user.customClaims, role });
 
     // Also update Firestore for consistency

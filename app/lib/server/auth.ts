@@ -29,14 +29,16 @@ export async function currentAdmin() {
     if (!session) return null;
     const { uid } = await adminAuth.verifySessionCookie(session, true);
     const user = await adminAuth.getUser(uid);
-    return !user.disabled && hasAdminAccess(user) ? user : null;
+    return !user.disabled && user.emailVerified && hasAdminAccess(user) ? user : null;
   } catch {
     return null;
   }
 }
 
 export async function requireAdminPage() {
-  if (!await currentAdmin()) redirect('/login?redirect=/admin');
+  const user = await currentAdmin();
+  if (!user) redirect('/login?redirect=/admin');
+  return user;
 }
 
 export async function requireSuperAdminPage() {

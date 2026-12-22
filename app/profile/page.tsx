@@ -371,7 +371,7 @@ export default function UserProfilePage() {
                       <p className="text-sm text-gray-600 capitalize">{user.role}</p>
                     </div>
                   </div>
-                  {user.role === 'admin' && (
+                  {(user.role === 'admin' || user.role === 'superadmin') && (
                     <Button variant="outline" size="sm" asChild>
                       <Link href="/admin">
                         <LayoutDashboard className="mr-2 h-4 w-4" />

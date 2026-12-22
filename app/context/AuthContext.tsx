@@ -30,17 +30,23 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 type Role = AuthUserType['role'];
 
-async function serverRole(): Promise<Role> {
-  try {
-    const response = await fetch('/api/admin-session', { cache: 'no-store' });
-    if (response.ok) {
-      const data = await response.json();
-      if (data.role === 'admin' || data.role === 'superadmin') return data.role;
-    }
-  } catch (error) {
-    console.error('Could not check administrator session', error);
-  }
-  return 'user';
+// Login and the Firebase observer can run concurrently. Share their session request.
+const pendingSessions = new WeakMap<FirebaseUser, Promise<Role>>();
+
+function serverRole(account: FirebaseUser): Promise<Role> {
+  const pending = pendingSessions.get(account);
+  if (pending) return pending;
+  const session = account.getIdToken().then(async token => {
+    const response = await fetch('/api/admin-session', {
+      method: 'POST',
+      headers: { Authorization: 'Bearer ' + token },
+    });
+    if (!response.ok) throw new Error('Could not verify account permissions');
+    const data = await response.json();
+    return data.role === 'admin' || data.role === 'superadmin' ? data.role : 'user';
+  }).finally(() => pendingSessions.delete(account));
+  pendingSessions.set(account, session);
+  return session;
 }
 
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
@@ -58,21 +64,22 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
             if (!signupInProgress.current) await signOut(auth);
             return;
           }
-          const authRole = await serverRole();
+          const authRole = await serverRole(firebaseUser);
 
           const userDocRef = doc(db, "users", firebaseUser.uid);
           const userDocSnap = await getDoc(userDocRef);
 
           if (userDocSnap.exists()) {
             const firestoreData = userDocSnap.data();
-            setUser(previous => ({
+            if (auth.currentUser !== firebaseUser) return;
+            setUser({
               id: firebaseUser.uid,
               email: firebaseUser.email,
               name: firestoreData.name || firebaseUser.displayName || firebaseUser.email?.split('@')[0],
-              role: previous?.id === firebaseUser.uid && previous.role !== 'user' ? previous.role : authRole,
+              role: authRole,
               createdAt: firestoreData.createdAt as Timestamp, // Cast, ensure it exists
               updatedAt: firestoreData.updatedAt as Timestamp | undefined,
-            }));
+            });
           } else {
             // User exists in Firebase Auth but not in Firestore 'users' collection.
             // Create their profile in Firestore.
@@ -86,14 +93,15 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
             await runTransaction(db, async transaction => {
               if (!(await transaction.get(userDocRef)).exists()) transaction.set(userDocRef, newUserProfile);
             });
-            setUser(previous => ({
+            if (auth.currentUser !== firebaseUser) return;
+            setUser({
               id: firebaseUser.uid,
               email: firebaseUser.email,
               name: newUserProfile.name,
-              role: previous?.id === firebaseUser.uid && previous.role !== 'user' ? previous.role : authRole,
+              role: authRole,
               createdAt: Timestamp.now(), // Approximate client-side timestamp for immediate use
               updatedAt: Timestamp.now(), // Approximate
-            }));
+            });
           }
         } else {
           setUser(null);
@@ -119,16 +127,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         setIsLoading(false);
         return 'unverified';
       }
-      const token = await signedIn.getIdTokenResult();
-      const response = await fetch('/api/admin-session', {
-        method: 'POST',
-        headers: { Authorization: `Bearer ${token.token}` },
-      });
-      if (!response.ok) await fetch('/api/admin-session', { method: 'DELETE' });
-      else {
-        const { role } = await response.json();
-        setUser(previous => previous?.id === signedIn.uid ? { ...previous, role } : previous);
-      }
+      const role = await serverRole(signedIn);
+      setUser(previous => previous?.id === signedIn.uid ? { ...previous, role } : previous);
       // onAuthStateChanged will handle setting the user state from Firestore
       return 'success'; // onAuthStateChanged handles the user state
     } catch (error) {
@@ -142,16 +142,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     setIsLoading(true);
     try {
       const { user: signedIn } = await signInWithPopup(auth, new GoogleAuthProvider());
-      const token = await signedIn.getIdTokenResult();
-      const response = await fetch('/api/admin-session', {
-        method: 'POST',
-        headers: { Authorization: `Bearer ${token.token}` },
-      });
-      if (!response.ok) await fetch('/api/admin-session', { method: 'DELETE' });
-      else {
-        const { role } = await response.json();
-        setUser(previous => previous?.id === signedIn.uid ? { ...previous, role } : previous);
-      }
+      const role = await serverRole(signedIn);
+      setUser(previous => previous?.id === signedIn.uid ? { ...previous, role } : previous);
       return true;
     } catch (error) {
       console.error('Google login error:', error);
@@ -213,17 +205,10 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     if (auth.currentUser) {
       setIsLoading(true);
       try {
-        // Force refresh the token to get updated claims
-        await auth.currentUser.getIdToken(true);
-        // Trigger a re-evaluation by calling the auth state change handler manually
-        const authRole = await serverRole();
-
-        if (user) {
-          setUser({
-            ...user,
-            role: authRole
-          });
-        }
+        const account = auth.currentUser;
+        await account.getIdToken(true);
+        const role = await serverRole(account);
+        setUser(previous => previous?.id === account.uid ? { ...previous, role } : previous);
       } catch (error) {
         console.error("Error refreshing user claims:", error);
       } finally {
