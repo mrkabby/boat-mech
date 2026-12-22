@@ -34,7 +34,8 @@ import { site } from '../../lib/site';
 const navLinks = [
   { href: '/', label: 'Home' },
   { href: '/shop', label: 'Shop' },
-  { href: '/shop?category=Generators', label: 'Generators' },
+  { href: '/generators', label: 'Generators' },
+  { href: '/solar', label: 'Solar solutions' },
   { href: '/about', label: 'About' },
   { href: '/contact', label: 'Contact' },
 ];

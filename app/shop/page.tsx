@@ -6,7 +6,7 @@ import type { SerializedProduct } from '../types';
 export const metadata: Metadata = {
   title: 'Shop',
   description:
-    'Shop generators (10 kVA – 2,000 kVA), industrial and construction equipment, pumps and power tools from Boatmech Enterprise, Accra.',
+    'Shop generators, mowers, pressure washers, water pumps, demolition breakers and ladders from Boatmech Enterprise, Accra.',
 };
 
 export const dynamic = 'force-dynamic';
@@ -35,7 +35,7 @@ export default async function ShopPage({
             {category !== 'All' ? category : 'Shop all equipment'}
           </h1>
           <p className="mt-3 max-w-2xl text-white/65">
-            Generators from 10 kVA to 1,000 kVA, industrial machinery, construction equipment and tools — in stock in Accra.
+            Explore generators, mowers, pressure washers, water pumps, demolition breakers and ladders. Solar solutions are available through our dedicated service.
           </p>
         </div>
       </section>

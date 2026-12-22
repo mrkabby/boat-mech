@@ -22,14 +22,10 @@ export function ProductList({ products, initialCategory = 'All', initialQuery = 
   const [sort, setSort] = useState<SortKey>('newest');
   const [inStockOnly, setInStockOnly] = useState(false);
 
-  // Show categories that are in use, plus the standard list.
-  const categories = useMemo(() => {
-    const used = new Set(products.map((p) => p.category).filter(Boolean));
-    const ordered = sampleCategories.filter((c) => c === 'All' || used.has(c));
-    used.forEach((c) => !ordered.includes(c) && ordered.push(c));
-    if (!ordered.includes(selectedCategory)) ordered.push(selectedCategory);
-    return ordered;
-  }, [products, selectedCategory]);
+  const categories = useMemo(
+    () => Array.from(new Set([...sampleCategories, ...products.map((p) => p.category).filter(Boolean)])),
+    [products]
+  );
 
   const counts = useMemo(() => {
     const map: Record<string, number> = { All: products.length };

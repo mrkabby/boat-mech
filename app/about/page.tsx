@@ -6,7 +6,7 @@ import { site } from '../lib/site';
 
 export const metadata: Metadata = {
   title: 'About',
-  description: `${site.name} supplies generators (10–2,000 kVA) and industrial equipment from Spintex Road, Accra.`,
+  description: `${site.name} supplies generators (10–2,000 kVA) and industrial equipment from ${site.address.line1}, Accra.`,
 };
 
 const values = [
@@ -42,7 +42,7 @@ export default function AboutPage() {
             Keeping Ghana&apos;s homes and industries powered.
           </h1>
           <p className="mt-6 max-w-2xl text-lg text-white/65">
-            {site.name} supplies generators, complete solar solutions and industrial equipment on Spintex Road, Accra. We sell, advise on and
+            {site.name} supplies generators, complete solar solutions and industrial equipment on {site.address.line1}, Accra. We sell, advise on and
             support the systems that keep homes and businesses running when the grid can&apos;t.
           </p>
         </div>

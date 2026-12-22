@@ -1,15 +1,14 @@
-export const productCategories: string[] = [
+export const productCategories = [
   'Generators',
-  'Industrial Equipment',
-  'Construction Equipment',
-  'Pumps',
-  'Power Tools',
-  'Hand Tools',
+  'Mowers',
+  'Pressure Washers',
+  'Water Pumps',
+  'Demolition Breakers',
   'Ladders',
-  'Safety Equipment',
-  'Hardware',
-  'Spare Parts',
-  'Maintenance',
-];
+] as const;
 
 export const sampleCategories: string[] = ['All', ...productCategories];
+
+export function isStoreCategory(category: string): boolean {
+  return productCategories.some((allowed) => allowed === category);
+}

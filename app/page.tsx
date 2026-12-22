@@ -27,9 +27,10 @@ import { ProductCard } from './components/products/ProductCard';
 import { Button } from './components/ui/button';
 import type { SerializedProduct } from './types';
 import { site, whatsappLink } from './lib/site';
+import { isStoreCategory } from './lib/constants/products';
 
 export const metadata: Metadata = {
-  title: `${site.name} – Generators & Industrial Equipment in Accra`,
+  title: `${site.name} – Generators & Solar Solutions in Accra`,
   description: site.description,
 };
 
@@ -37,22 +38,22 @@ export const dynamic = 'force-dynamic';
 
 const HERO_IMAGE = '/hero-industrial.png';
 
-const categoryImages: Record<string, string> = {
-  Generators: 'https://images.unsplash.com/photo-1581092160607-ee22621dd758?q=80&w=1200&auto=format&fit=crop',
-  'Industrial Equipment': 'https://images.unsplash.com/photo-1504917595217-d4dc5ebe6122?q=80&w=900&auto=format&fit=crop',
-  'Construction Equipment': 'https://images.unsplash.com/photo-1504307651254-35680f356dfd?q=80&w=900&auto=format&fit=crop',
-  Pumps: 'https://images.unsplash.com/photo-1544724569-5f546fd6f2b5?q=80&w=900&auto=format&fit=crop',
-  'Power Tools': 'https://images.unsplash.com/photo-1504148455328-c376907d081c?q=80&w=900&auto=format&fit=crop',
-  Solar: 'https://images.unsplash.com/photo-1509391366360-2e959784a276?q=80&w=900&auto=format&fit=crop',
+const categoryFallbacks: Record<string, string> = {
+  Generators: '/hero-generator.png',
+  Mowers: '/mower.webp',
+  'Pressure Washers': '/pressure-washer.webp',
+  'Water Pumps': '/water-pump.webp',
+  'Demolition Breakers': '/breaker.webp',
+  Ladders: '/ladder.png',
 };
 
 const categories = [
-  { name: 'Solar', blurb: 'Panels, inverters & battery systems', icon: Sun },
   { name: 'Generators', blurb: '10 kVA – 2,000 kVA diesel & petrol sets', icon: Zap, span: 'md:col-span-2 md:row-span-2', featured: true },
-  { name: 'Industrial Equipment', blurb: 'Compressors, welders & plant', icon: Factory },
-  { name: 'Construction Equipment', blurb: 'Breakers, mixers & compactors', icon: HardHat },
-  { name: 'Pumps', blurb: 'Water, borehole & transfer pumps', icon: Droplets },
-  { name: 'Power Tools', blurb: 'Drills, grinders & saws', icon: Drill },
+  { name: 'Mowers', blurb: 'Lawn and grounds care', icon: Factory },
+  { name: 'Pressure Washers', blurb: 'Cleaning equipment', icon: Droplets },
+  { name: 'Water Pumps', blurb: 'Water and transfer pumps', icon: Droplets },
+  { name: 'Demolition Breakers', blurb: 'Heavy-duty breaking tools', icon: Drill },
+  { name: 'Ladders', blurb: 'Access equipment', icon: HardHat },
 ];
 
 const powerRanges = [
@@ -79,9 +80,16 @@ const loyalCustomers = [
 ];
 
 export default async function HomePage() {
+  const categoryImages = new Map<string, string>();
   let featured: SerializedProduct[] = [];
   try {
-    featured = (await getProducts()).slice(0, 8);
+    const products = (await getProducts()).filter((product) => isStoreCategory(product.category));
+    featured = products.slice(0, 8);
+    for (const { category, imageUrl } of products) {
+      if (imageUrl && !categoryImages.has(category) && !/unsplash|placeholder|product-fallback/i.test(imageUrl)) {
+        categoryImages.set(category, imageUrl);
+      }
+    }
   } catch (error) {
     console.error('Error fetching products:', error);
   }
@@ -96,7 +104,7 @@ export default async function HomePage() {
         <div className="container relative grid items-center gap-8 py-16 md:py-24 lg:grid-cols-[1.1fr_1fr]">
           <div className="animate-fade-up">
             <span className="inline-flex items-center gap-2 rounded-md border border-white/15 bg-white/10 px-3 py-1.5 text-sm font-medium text-white/80 backdrop-blur-sm">
-              <MapPin className="h-3.5 w-3.5 text-brand" /> Spintex Road, Accra · Serving all of Ghana
+              <MapPin className="h-3.5 w-3.5 text-brand" /> {site.address.line1}, Accra · Serving all of Ghana
             </span>
             <h1 className="mt-6 text-4xl font-bold leading-[1.05] sm:text-5xl xl:text-6xl">
               Reliable power,
@@ -106,14 +114,16 @@ export default async function HomePage() {
               </span>
             </h1>
             <p className="mt-6 max-w-xl text-lg leading-relaxed text-muted-foreground">
-              Generators, industrial machinery and construction equipment for homes, businesses and heavy industry —
-              backed by sizing advice and workshop support.
+              Generators and solar solutions for reliable power, plus a focused range of practical equipment — backed by sizing advice and workshop support.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Button asChild size="lg">
                 <Link href="/shop?category=Generators">
                   Shop generators <ArrowRight />
                 </Link>
+              </Button>
+              <Button asChild size="lg" variant="outline">
+                <Link href="/solar"><Sun /> Explore solar</Link>
               </Button>
               <Button asChild size="lg" variant="outline">
                 <a href={whatsappLink('Hello Boatmech, I would like a quote.')} target="_blank" rel="noopener noreferrer">
@@ -153,10 +163,24 @@ export default async function HomePage() {
         </div>
       </section>
 
+      <section className="container py-16">
+        <div className="grid gap-8 rounded-2xl bg-secondary/60 p-8 md:grid-cols-[1.4fr_1fr] md:items-center md:p-12">
+          <div>
+            <p className="text-sm font-semibold uppercase tracking-[0.2em] text-brand">Solar solutions</p>
+            <h2 className="mt-3 text-3xl font-bold md:text-4xl">Plan a smarter way to power your space.</h2>
+            <p className="mt-4 text-muted-foreground">Explore panels, inverters, batteries and complete solar systems tailored to your home or business.</p>
+            <Button asChild className="mt-6"><Link href="/solar">Explore our solar service <ArrowRight /></Link></Button>
+          </div>
+          <div className="relative min-h-64 overflow-hidden rounded-2xl md:min-h-80">
+            <Image src="https://images.unsplash.com/photo-1509391366360-2e959784a276?q=80&w=1200&auto=format&fit=crop" alt="Solar panels in sunlight" fill sizes="(max-width: 768px) 100vw, 40vw" className="object-cover" />
+          </div>
+        </div>
+      </section>
+
       {/* ───────── Categories ───────── */}
       <section className="container py-20">
         <SectionHeading eyebrow="Browse" title="Shop by category" href="/shop" linkLabel="View all" />
-        <div className="mt-10 grid auto-rows-[180px] grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-4">
+        <div className="mt-10 grid auto-rows-[240px] grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-4">
           {categories.map(({ name, blurb, icon: Icon, span, featured: isFeatured }) => (
             <Link
               key={name}
@@ -165,7 +189,7 @@ export default async function HomePage() {
                 isFeatured ? 'bg-primary text-primary-foreground' : 'bg-card hover:border-foreground/10'
               }`}
             >
-              <Image src={categoryImages[name]} alt="" fill sizes="(max-width: 768px) 100vw, 33vw" className="object-cover transition duration-500 group-hover:scale-105" />
+              <Image src={categoryImages.get(name) ?? categoryFallbacks[name]} alt="" fill sizes="(max-width: 768px) 100vw, 33vw" className="object-cover transition duration-500 group-hover:scale-105" />
               <span className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-black/5" />
               <span
                 className={`relative grid h-12 w-12 place-items-center rounded-2xl transition-transform group-hover:scale-110 ${
@@ -290,7 +314,7 @@ export default async function HomePage() {
             <div>
               <h2 className="text-3xl font-bold md:text-4xl">Visit our Spintex showroom</h2>
               <p className="mt-3 max-w-lg text-accent-foreground/75">
-                See generators running before you buy. Our team will walk you through options, fuel use and installation.
+                Find us at {site.address.line1}, close to the Hisense showroom. See generators running before you buy. Our team will walk you through options, fuel use and installation.
               </p>
             </div>
             <div className="flex flex-wrap gap-3 md:justify-end">

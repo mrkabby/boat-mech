@@ -5,13 +5,16 @@ import { site, whatsappLink } from '../../lib/site';
 
 const shopLinks = [
   { href: '/shop?category=Generators', label: 'Generators' },
-  { href: '/shop?category=Industrial%20Equipment', label: 'Industrial Equipment' },
-  { href: '/shop?category=Construction%20Equipment', label: 'Construction Equipment' },
-  { href: '/shop?category=Pumps', label: 'Pumps' },
-  { href: '/shop?category=Power%20Tools', label: 'Power Tools' },
+  { href: '/shop?category=Mowers', label: 'Mowers' },
+  { href: '/shop?category=Pressure%20Washers', label: 'Pressure Washers' },
+  { href: '/shop?category=Water%20Pumps', label: 'Water Pumps' },
+  { href: '/shop?category=Demolition%20Breakers', label: 'Demolition Breakers' },
+  { href: '/shop?category=Ladders', label: 'Ladders' },
 ];
 
 const companyLinks = [
+  { href: '/generators', label: 'Generator services' },
+  { href: '/solar', label: 'Solar solutions' },
   { href: '/about', label: 'About us' },
   { href: '/contact', label: 'Contact' },
   { href: '/orders', label: 'My orders' },

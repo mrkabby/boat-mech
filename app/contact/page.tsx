@@ -5,7 +5,7 @@ import { ContactForm } from './ContactForm';
 
 export const metadata: Metadata = {
   title: 'Contact',
-  description: `Call, WhatsApp or visit ${site.name} on Spintex Road, Accra for generators and industrial equipment.`,
+  description: `Call, WhatsApp or visit ${site.name} on ${site.address.line1}, Accra for generators and industrial equipment.`,
 };
 
 const faqs = [
